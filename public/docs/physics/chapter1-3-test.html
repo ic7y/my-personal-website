@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>高一物理前三章提高精炼 | 运动 · 匀变速 · 相互作用</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+  background: #f0f2f5;
+  color: #1a2e4b;
+  line-height: 1.8;
+  padding: 20px;
+}
+.container { max-width: 900px; margin: 0 auto; }
+.header {
+  background: linear-gradient(135deg, #1a2e4b 0%, #2d4e78 100%);
+  color: #fff;
+  padding: 40px 30px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+.header h1 { font-size: 28px; margin-bottom: 10px; }
+.header p { color: #c8d2e1; font-size: 15px; }
+.meta { display: flex; gap: 30px; margin-top: 20px; flex-wrap: wrap; }
+.meta span { font-size: 14px; color: #a0b4d0; }
+.meta span strong { color: #fff; }
+
+.toolbar {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+.toolbar button {
+  background: #1a2e4b;
+  color: #fff;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.toolbar button:hover { background: #2d4e78; }
+.toolbar button.alt { background: #e8720c; }
+.toolbar button.alt:hover { background: #c95f08; }
+
+.section-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1a2e4b;
+  border-left: 4px solid #e8720c;
+  padding-left: 12px;
+  margin: 35px 0 20px;
+}
+
+.question-card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 25px 28px;
+  margin-bottom: 18px;
+  box-shadow: 0 2px 8px rgba(26,46,75,0.06);
+}
+.q-num {
+  display: inline-block;
+  background: #1a2e4b;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 2px 10px;
+  border-radius: 4px;
+  margin-right: 8px;
+}
+.q-stem {
+  font-size: 15px;
+  margin: 12px 0 15px;
+  line-height: 1.8;
+}
+.options { margin-left: 10px; }
+.options p { font-size: 14px; margin: 6px 0; color: #3a4556; }
+
+.blank {
+  display: inline-block;
+  border-bottom: 1.5px solid #1a2e4b;
+  min-width: 80px;
+  text-align: center;
+  margin: 0 4px;
+}
+
+.answer-toggle {
+  background: #e8720c;
+  color: #fff;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+  margin-top: 15px;
+  transition: background 0.2s;
+}
+.answer-toggle:hover { background: #c95f08; }
+.answer-box {
+  display: none;
+  margin-top: 15px;
+  padding: 15px 18px;
+  background: #fef6ed;
+  border-left: 3px solid #e8720c;
+  border-radius: 0 6px 6px 0;
+  font-size: 14px;
+  color: #5a4a3a;
+  line-height: 1.9;
+}
+.answer-box.show { display: block; }
+.answer-box .ans-label {
+  font-weight: 700;
+  color: #e8720c;
+  margin-bottom: 6px;
+}
+
+.experiment-box {
+  background: #f8f9fb;
+  border: 1px solid #dde3ec;
+  border-radius: 8px;
+  padding: 18px;
+  margin: 15px 0;
+  font-size: 14px;
+}
+.experiment-box table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 13px;
+}
+.experiment-box th, .experiment-box td {
+  border: 1px solid #c8d0dc;
+  padding: 8px 10px;
+  text-align: center;
+}
+.experiment-box th { background: #1a2e4b; color: #fff; }
+
+.force-graph {
+  width: 100%;
+  max-width: 420px;
+  margin: 15px auto;
+  display: block;
+}
+
+.formula {
+  font-family: "Cambria Math", "Times New Roman", serif;
+  font-style: italic;
+  background: #eef2f8;
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+
+.tip {
+  background: #eef2f8;
+  border-left: 3px solid #2d4e78;
+  padding: 10px 15px;
+  border-radius: 0 6px 6px 0;
+  font-size: 13px;
+  color: #2d4e78;
+  margin-bottom: 20px;
+}
+
+.footer {
+  text-align: center;
+  padding: 30px;
+  color: #8a95a5;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .header { padding: 25px 20px; }
+  .header h1 { font-size: 22px; }
+  .question-card { padding: 18px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="header">
+  <h1>高一物理前三章 · 提高题型精炼</h1>
+  <p>第一章 运动的描述 &nbsp;|&nbsp; 第二章 匀变速直线运动 &nbsp;|&nbsp; 第三章 相互作用——力</p>
+  <div class="meta">
+    <span>满分：<strong>100分</strong></span>
+    <span>建议时间：<strong>70分钟</strong></span>
+    <span>g取：<strong>10 m/s²</strong></span>
+  </div>
+</div>
+
+<div class="tip">
+  难度说明：本卷对标重点高中平时测验中等偏上水平，重在概念辨析与多步推理，不涉及偏题、怪题与竞赛内容。先独立完成，再对照解析订正。
+</div>
+
+<div class="toolbar">
+  <button class="alt" onclick="toggleAll(true)">一键显示全部答案</button>
+  <button onclick="toggleAll(false)">一键隐藏全部答案</button>
+</div>
+
+<!-- ===== 一、单项选择题 ===== -->
+<div class="section-title">一、单项选择题（每题4分，共32分）</div>
+
+<div class="question-card">
+  <span class="q-num">1</span>
+  <div class="q-stem">
+    两辆汽车在平直公路上行驶。甲车中的乘客看到路边的树木向南运动，乙车中的乘客看到甲车向北运动。以地面为参考系，下列判断可能成立的是（　　）
+  </div>
+  <div class="options">
+    <p>A. 甲车向北运动，乙车一定向南运动</p>
+    <p>B. 甲车向北运动，乙车可能静止、可能向南运动，也可能向北运动但车速比甲车慢</p>
+    <p>C. 甲车向南运动</p>
+    <p>D. 乙车一定向北运动</p>
+  </div>
+  <button class="answer-toggle" onclick="toggleAns(this)">显示答案</button>
+  <div class="answer-box">
+    <div class="ans-label">答案：B</div>
+    解析：甲车乘客看到树木向南运动，说明甲车相对地面向北运动。乙车乘客看到甲车向北运动，说明乙车相对甲车向南运动：乙车静止、向南运动，或向北运动但速度比甲车小，都能出现这种相对效果。相对运动方向要看两物体的相对速度，不能只凭一个乘客的观察断定另一车的对地方向。
+  </div>
+</div>
+
+<div class="question-card">
+  <span class="q-num">2</span>
+  <div class="q-stem">
+    一物体沿直线运动，其 v-t 图像为一条倾斜直线，初速度 v₀ &gt; 0，加速度 a &lt; 0。下列说法正确的是（　　）
+  </div>
+  <div class="options">
+    <p>A. 物体先向正方向做匀减速运动，速度减为零后再向负方向做匀加速运动，加速度大小和方向始终不变</p>
+    <p>B. 物体的速度一直减小，直到为零后保持静止</p>
+    <p>C. 物体的位移一直增大</p>
+    <p>D. t = 0 时刻物体一定位于坐标原点</p>
+  </div>
+  <button class="answer-toggle" onclick="toggleAns(this)">显示答案</button>
+  <div class="answer-box">
+    <div class="ans-label">答案：A</div>
+    解析：a 恒定且为负，v 从正值均匀减小到零，随后变为负值并反向增大，全过程加速度不变，A对、B错。速度反向后物体往回运动，位移先增大后减小，C错。v-t 图像只给出速度随时间的变化，无法确定初位置，D错。
+  </div>
+</div>
+
+<div class="question-card">
+  <span class="q-num">3</span>
+  <div class="q-stem">
+    一物体沿直线运动，通过前一半位移的平均速度为 4 m/s，通过后一半位移的平均速度为 6 m/s，则全程的平均速度为（　　）
+  </div>
+  <div class="options">
+    <p>A. 5.0 m/s</p>
+    <p>B. 4.8 m/s</p>
+    <p>C. 5.2 m/s</p>
+    <p>D. 无法确定</p>
+  </div>
+  <button class="answer-toggle" onclick="toggleAns(this)">显示答案</button>
+  <div class="answer-box">
+    <div class="ans-label">答案：B</div>
+    解析：设每一半位移为 s，全程 2s。前一半用时 t₁ = s/4，后一半用时 t₂ = s/6。
+    全程平均速度 v̄ = 2s / (t₁ + t₂) = 2s / (s/4 + s/6) = 2 / (1/4 + 1/6) = 24/5 = <strong>4.8 m/s</strong>。
+    注意：平均速度是总位移除以总时间，不等于两个速度的算术平均 5 m/s。
+  </div>
+</div>
+
+<div class="question-card">
+  <span class="q-num">4</span>
+  <div class="q-stem">
+    从地面以 20 m/s 的速度竖直向上抛出一小球，不计空气阻力，g 取 10 m/s²。下列说法正确的是（　　）
+  </div>
+  <div class="options">
+    <p>A. 小球上升到最高点用时 2 s，最高点距地面 20 m</p>
+    <p>B. 小球落回地面时速度大小为 20 m/s，方向向上</p>
+    <p>C. 抛出后第 1 s 末和第 3 s 末的速度完全相同</p>
+    <p>D. 上升过程中小球的加速度逐渐减小</p>
+  </div>
+  <button class="answer-toggle" onclick="toggleAns(this)">显示答案</button>
+  <div class="answer-box">
+    <div class="ans-label">答案：A</div>
+    解析：上升时间 t = v₀/g = 20/10 = 2 s；最高点高度 h = v₀²/(2g) = 400/20 = 20 m，A对。由对称性，落回地面时速度大小仍为 20 m/s，方向竖直向下，B错。第1 s 末 v₁ = 20 − 10×1 = 10 m/s（向上），第3 s 末 v₃ = 20 − 10×3 = −10 m/s（向下），大小相等、方向相反，C错。全过程只受重力，加速度恒为 g，D错。
+  </div>
+</div>
+
+<div class="question-card">
+  <span class="q-num">5</span>
+  <div class="q-stem">
+    物体做匀加速直线运动，在连续相等的两个时间间隔 T 内，位移分别为 x₁ = 2 m、x₂ = 4 m。则物体的加速度 a 与第二个时间间隔末（即 2T 时刻）的速度 v₂ 分别为（　　）
+  </div>
+  <div class="options">
+    <p>A. a = 2/T²，v₂ = 5/T</p>
+    <p>B. a = 2/T，v₂ = 4/T</p>
+    <p>C. a = 2/T²，v₂ = 3/T</p>
+    <p>D. a = 1/T²，v₂ = 5/T</p>
+  </div>
+  <button class="answer-toggle" onclick="toggleAns(this)">显示答案</button>
+  <div class="answer-box">
+    <div class="ans-label">答案：A</div>
+    解析：由 Δx = aT²，得 a = (x₂ − x₁)/T² = 2/T²。
+    第一个时间间隔末（T 时刻）的速度等于这段的平均速度：v_T = (x₁ + x₂)/(2T) = 6/(2T) = 3/T。
+    再经一个 T 到达 2T 时刻：v₂ = v_T + aT = 3/T + (2/T²)·T = 5/T。
+  </div>
+</div>
+
+<div class="question-card">
+  <span class="q-num">6</span>
+  <div class="q-stem">
+    长木板 B 静止在光滑水平地面上，物块 A 以某一初速度从 B 的左端滑上 B，在 A 沿 B 表面滑动的过程中，B 也开始向右运动。此过程中关于木板 B 所受摩擦力，下列说法正确的是（　　）
+  </div>
+  <div class="options">
+    <p>A. B 受到 A 给的向右的滑动摩擦力</p>
+    <p>B. B 受到 A 给的向左的滑动摩擦力</p>
+    <p>C. B 受到地面给的滑动摩擦力</p>
+    <p>D. B 不受任何摩擦力</p>
+  </div>
+  <button class="answer-toggle" onclick="toggleAns(this)">显示答案</button>
+  <div class="answer-box">
+    <div class="ans-label">答案：A</div>
+    解析：A 相对 B 向右滑动，B 对 A 的滑动摩擦力向左；由力的作用相互，A 对 B 的滑动摩擦力向右，正是这个力使 B 向右加速，A对、B错。地面光滑，B 与地面之间无摩擦，C、D错。判断摩擦力方向要以相互接触的另一物体为参考系看相对运动，而不是对地运动。
+  </div>
+</div>
+
+<div class="question-card">
+  <span class="q-num">7</span>
+  <div class="q-stem">
+    质量为 m 的物块被水平力 F 压在竖直粗糙墙面上保持静止，下列说法正确的是（　　）
+  </div>
+  <div class="options">
+    <p>A. 墙面对物块的摩擦力方向竖直向下</p>
+    <p>B. 增大压力 F，物块所受的静摩擦力随之增大</p>
+    <p>C. 物块所受静摩擦力大小等于 mg，方向竖直向上</p>
+    <p>D. 墙面的支持力与压力 F 是一对相互作用力</p>
+  </div>
+  <button class="answer-toggle" onclick="toggleAns(this)">显示答案</button>
+  <div class="answer-box">
+    <div class="ans-label">答案：C</div>
+    解析：物块静止，竖直方向二力平衡：重力向下，静摩擦力向上且 f = mg，C对、A错。未发生滑动前，静摩擦力由平衡条件决定，等于重力，并不随水平压力 F 增大而增大，B错。支持力与压力 F 都作用在物块上、等大反向，是一对平衡力，不是相互作用力（相互作用力作用在两个物体上），D错。
+  </div>
+</div>
+
+<div class="question-card">
+  <span class="q-num">8</span>
+  <div class="q-stem">
+    两根轻弹簧 a、b 上下串接，上端固定在天花板上，下端悬挂一重为 G 的物块，整个系统静止，不计弹簧自身重力。关于两弹簧的弹力，下列说法正确的是（　　）
+  </div>
+  <div class="options">
+    <p>A. 弹簧 a 的弹力大于弹簧 b 的弹力</p>
+    <p>B. 两根弹簧的弹力相等，大小都等于 G</p>
+    <p>C. 弹簧 b 的弹力大于弹簧 a 的弹力</p>
+    <p>D. 缺少条件，无法比较两弹簧弹力大小</p>
+  </div>
+  <button class="answer-toggle" onclick="toggleAns(this)">显示答案</button>
+  <div class="answer-box">
+    <div class="ans-label">答案：B</div>
+    解析：轻弹簧（质量不计）串联时，各弹簧上的弹力处处相等。对最下端物块，b 的弹力等于 G；再由 b 的受力平衡，a 的弹力也等于 G。弹簧的劲度系数不同只会造成伸长量不同，不会改变弹力大小。
+  </div>
+</div>
+
+<!-- ===== 二、填空题 ===== -->
+<div class="section-title">二、填空题（共24分）</div>
+
+<div class="question-card">
+  <span class="q-num">9</span>
+  <div class="q-stem">
+    一质点沿半径 R = 5 m 的圆周运动，从某点出发经过半周到达对径点。此过程中它通过的路程为<span class="blank">　　　　</span>m，位移大小为<span class="blank">　　　　</span>m；若质点运动一周后回到出发点，则其位移为<span class="blank">　　　　</span>m。（π 取 3.14）
+  </div>
+  <button class="answer-toggle" onclick="toggleAns(this)">显示答案</button>
+  <div class="answer-box">
+    <div class="ans-label">答案：15.7；10；0</div>
+    半周路程为半周长 πR = 3.14×5 = 15.7 m；半周位移为直径 2R = 10 m。运动一周回到初位置，位置没有变化，位移为 0。注意路程是标量、位移是矢量，曲线运动中路程一定大于位移大小。
+  </div>
+</div>
+
+<div class="question-card">
+  <span class="q-num">10</span>
+  <div class="q-stem">
+    一物体做初速度为零的匀加速直线运动，加速度 a = 4 m/s²。则第 2 s 末的速度为<span class="blank">　　　　</span>m/s，前 3 s 内的位移为<span class="blank">　　　　</span>m，第 3 s 内的位移为<span class="blank">　　　　</span>m。
+  </div>
+  <button class="answer-toggle" onclick="toggleAns(this)">显示答案</button>
+  <div class="answer-box">
+    <div class="ans-label">答案：8；18；10</div>
+    解析：v₂ = at = 4×2 = 8 m/s；前 3 s 位移 x₃ = ½at₃² = ½×4×9 = 18 m；前 2 s 位移 x₂ = ½×4×4 = 8 m，第 3 s 内位移 = x₃ − x₂ = 18 − 8 = 10 m。注意"前 3 s"与"第 3 s 内"的区别：前者是 0～3 s，后者是第 3 个 1 s（2～3 s）。
+  </div>
+</div>
+
+<div class="question-card">
+  <span class="q-num">11</span>
+  <div class="q-stem">
+    质量 m = 4 kg 的物体放在水平地面上，物体与地面间的动摩擦因数 μ = 0.2。用水平推力 F 推物体：当 F = 5 N 时物体仍静止，此时摩擦力 f₁ = <span class="blank">　　　　</span>N；当推力增大到 12 N 时物体恰好开始滑动，最大静摩擦力 f<sub>max</sub> ≈ <span class="blank">　　　　</span>N；物体滑动后受到的滑动摩擦力 f₂ = <span class="blank">　　　　</span>N。
+  </div>
+  <button class="answer-toggle" onclick="toggleAns(this)">显示答案</button>
+  <div class="answer-box">
+    <div class="ans-label">答案：5；12；8</div>
+    解析：静止时由二力平衡，静摩擦力等于推力 f₁ = 5 N；恰好滑动时推力等于最大静摩擦力，f<sub>max</sub> = 12 N；滑动后 f₂ = μmg = 0.2×4×10 = 8 N。可见最大静摩擦力一般略大于滑动摩擦力，静摩擦力的大小由平衡条件决定，不能直接套用 μmg。
+  </div>
+</div>
+
+<div class="question-card">
+  <span class="q-num">12</span>
+  <div class="q-stem">
+    两个共点力大小均为 F = 10 N。当两力夹角为 60° 时，合力大小为<span class="blank">　　　　</span>N；当两力夹角为 120° 时，合力大小为<span class="blank">　　　　</span>N。（√3 ≈ 1.73）
+  </div>
+  <button class="answer-toggle" onclick="toggleAns(this)">显示答案</button>
+  <div class="answer-box">
+    <div class="ans-label">答案：17.3；10</div>
+    解析：两力等大对称，合力沿两力角平分线，F合 = 2F cos(θ/2)。
+    θ = 60°：F合 = 2×10×cos30° = 20×(√3/2) = 10√3 ≈ 17.3 N。
+    θ = 120°：F合 = 2×10×cos60° = 20×0.5 = 10 N。
+  </div>
+</div>
+
+<!-- ===== 三、实验题 ===== -->
+<div class="section-title">三、实验题（共22分）</div>
+
+<div class="question-card">
+  <span class="q-num">13</span>
+  <div class="q-stem">
+    在"验证力的平行四边形定则"实验中，所用器材有方木板、白纸、两个弹簧测力计、橡皮筋、细绳套、三角板、刻度尺、图钉等。请回答：
+  </div>
+
+  <div class="experiment-box">
+    <p><strong>（1）（4分）</strong>用两个弹簧测力计互成角度地拉橡皮筋时，需要记录两个拉力的<span class="blank">　　　　</span>和<span class="blank">　　　　</span>，同时记下橡皮筋结点到达的位置 O。</p>
+    <p style="margin-top:10px;"><strong>（2）（6分）</strong>改用一个弹簧测力计单独拉橡皮筋时，必须把结点拉到<span class="blank">　　　　　　</span>，这样做的目的是使这一个力的作用效果与前面两个力共同作用的效果<span class="blank">　　　　</span>。</p>
+  </div>
+
+  <svg class="force-graph" viewBox="0 0 420 280">
+    <!-- 平行四边形示意 -->
+    <line x1="90" y1="220" x2="330" y2="220" stroke="#333" stroke-width="1.5"/>
+    <line x1="90" y1="220" x2="90" y2="60" stroke="#333" stroke-width="1.5"/>
+    <line x1="90" y1="60" x2="330" y2="60" stroke="#c8d0dc" stroke-width="1" stroke-dasharray="5,4"/>
+    <line x1="330" y1="220" x2="330" y2="60" stroke="#c8d0dc" stroke-width="1" stroke-dasharray="5,4"/>
+    <!-- 分力与合力 -->
+    <line x1="90" y1="220" x2="300" y2="220" stroke="#1a2e4b" stroke-width="2"/>
+    <polygon points="300,220 292,216 292,224" fill="#1a2e4b"/>
+    <line x1="90" y1="220" x2="90" y2="80" stroke="#1a2e4b" stroke-width="2"/>
+    <polygon points="90,80 86,88 94,88" fill="#1a2e4b"/>
+    <line x1="90" y1="220" x2="300" y2="80" stroke="#e8720c" stroke-width="2.5"/>
+    <polygon points="300,80 290,82 296,90" fill="#e8720c"/>
+    <!-- 标注 -->
+    <text x="305" y="238" font-size="13" fill="#1a2e4b">F₁</text>
+    <text x="60" y="78" font-size="13" fill="#1a2e4b">F₂</text>
+    <text x="305" y="78" font-size="13" fill="#e8720c">F（合力）</text>
+    <circle cx="90" cy="220" r="4" fill="#1a2e4b"/>
+    <text x="78" y="240" font-size="12" fill="#666">O</text>
+  </svg>
+
+  <div class="q-stem">
+    <strong>（3）（6分）</strong>某同学记录两个分力 F₁ = 3.0 N、F₂ = 4.0 N，两力方向互相垂直。按平行四边形定则作图求出的合力理论值 F = <span class="blank">　　　　</span>N；再用一个弹簧测力计直接拉结点到同一位置，测得实际合力 F′ = 4.9 N。理论值与实际值略有偏差，写出一条可能的原因：<span class="blank">　　　　　　　　　　　　</span>。<br><br>
+    <strong>（4）（6分，多选）</strong>下列措施中，有利于减小实验误差的是（　　）
+  </div>
+  <div class="options">
+    <p>A. 拉橡皮筋的细绳套适当长一些，便于准确确定拉力方向</p>
+    <p>B. 两个分力的大小适当大一些，减小作图与读数的相对误差</p>
+    <p>C. 弹簧测力计使用前先检查并调整指针指到零刻度</p>
+    <p>D. 拉橡皮筋时，让橡皮筋与木板平面之间的摩擦尽量大一些</p>
+  </div>
+
+  <button class="answer-toggle" onclick="toggleAns(this)">显示答案</button>
+  <div class="answer-box">
+    <div class="ans-label">参考答案：</div>
+    <p><strong>（1）</strong>大小；方向（两空顺序可互换）。</p>
+    <p><strong>（2）</strong>同一位置 O；相同（等效）。这就是"等效替代"思想：一个力与两个力产生相同形变效果，才能相互替代。</p>
+    <p><strong>（3）</strong>两分力垂直，F = √(F₁² + F₂²) = √(3.0² + 4.0²) = <strong>5.0 N</strong>。</p>
+    <p>偏差原因（写出一条即可）：弹簧测力计读数存在误差；记录拉力方向时细绳方位画得不准；作图时比例和角度有误差；滑轮/结点处存在摩擦等。</p>
+    <p><strong>（4）答案：ABC</strong></p>
+    <p>解析：细绳长一些便于沿绳方向准确描点，A对；分力适当大些可减小读数与作图的相对误差，B对；测力计使用前校零是基本要求，C对。橡皮筋与木板摩擦过大会额外引入阻力，使拉力记录不准，应尽量减小摩擦，D错。</p>
+  </div>
+</div>
+
+<!-- ===== 四、计算题 ===== -->
+<div class="section-title">四、计算题（共22分）</div>
+
+<div class="question-card">
+  <span class="q-num">14</span>
+  <div class="q-stem">
+    汽车从静止开始以 a₁ = 2 m/s² 匀加速行驶，加速 t₁ = 10 s 后改做匀速运动，又经过 t₂ = 20 s 后刹车，刹车阶段加速度大小 a₃ = 4 m/s²。求：<br>
+    （1）汽车匀速运动阶段的速度大小；<br>
+    （2）刹车后经过多长时间汽车停止；<br>
+    （3）汽车全程的总位移。
+  </div>
+  <button class="answer-toggle" onclick="toggleAns(this)">显示答案</button>
+  <div class="answer-box">
+    <div class="ans-label">参考答案：</div>
+    <p>（1）匀速速度等于加速阶段的末速度：v = a₁t₁ = 2×10 = <strong>20 m/s</strong>。</p>
+    <p>（2）刹车阶段初速度为 v，末速度为 0：t₃ = v/a₃ = 20/4 = <strong>5 s</strong>。</p>
+    <p>（3）分三段求位移：</p>
+    <p>加速段 x₁ = ½a₁t₁² = ½×2×10² = 100 m；</p>
+    <p>匀速段 x₂ = v·t₂ = 20×20 = 400 m；</p>
+    <p>刹车段 x₃ = v²/(2a₃) = 20²/(2×4) = 50 m；</p>
+    <p>总位移 x = x₁ + x₂ + x₃ = 100 + 400 + 50 = <strong>550 m</strong>。</p>
+  </div>
+</div>
+
+<div class="question-card">
+  <span class="q-num">15</span>
+  <div class="q-stem">
+    质量 m = 5 kg 的物体放在倾角 37° 的斜面上，物体与斜面间动摩擦因数 μ = 0.5。现用沿斜面向上的力 F 拉物体，使其沿斜面匀速向上运动。g 取 10 m/s²，sin37° = 0.6，cos37° = 0.8。求：<br>
+    （1）物体所受支持力的大小；<br>
+    （2）物体所受滑动摩擦力的大小与方向；<br>
+    （3）拉力 F 的大小。
+  </div>
+  <button class="answer-toggle" onclick="toggleAns(this)">显示答案</button>
+  <div class="answer-box">
+    <div class="ans-label">参考答案：</div>
+    <p>（1）垂直斜面方向受力平衡：N = mg cos37° = 5×10×0.8 = <strong>40 N</strong>。</p>
+    <p>（2）物体沿斜面向上滑动，滑动摩擦力沿斜面向下：f = μN = 0.5×40 = <strong>20 N</strong>，方向<strong>沿斜面向下</strong>。</p>
+    <p>（3）沿斜面方向受力平衡，向上的拉力与向下的重力分力、摩擦力平衡：</p>
+    <p>F = mg sin37° + f = 5×10×0.6 + 20 = 30 + 20 = <strong>50 N</strong>。</p>
+  </div>
+</div>
+
+<div class="question-card">
+  <span class="q-num">16</span>
+  <div class="q-stem">
+    如图，物块 A（质量 m₁ = 5 kg）放在粗糙水平桌面上，与桌面间动摩擦因数 μ = 0.3；A 用轻绳跨过定滑轮与物块 B（质量 m₂ = 1 kg）相连，系统保持静止。不计滑轮摩擦与绳的质量，g 取 10 m/s²。求：<br>
+    （1）细绳对 A 的拉力大小；<br>
+    （2）桌面对 A 的静摩擦力大小与方向；<br>
+    （3）若适当增大 B 的质量而 A 仍保持静止，桌面对 A 的静摩擦力将如何变化？
+  </div>
+  <button class="answer-toggle" onclick="toggleAns(this)">显示答案</button>
+  <div class="answer-box">
+    <div class="ans-label">参考答案：</div>
+    <p>（1）B 静止，竖直方向平衡，绳拉力 T = m₂g = 1×10 = <strong>10 N</strong>。</p>
+    <p>（2）A 静止，水平方向绳拉力与静摩擦力平衡：f = T = <strong>10 N</strong>，方向与绳拉力相反，即<strong>水平向左</strong>。</p>
+    <p>（3）B 质量增大则绳拉力 T 增大；在 A 尚未滑动前，静摩擦力随拉力增大而增大，方向仍与拉力相反；当拉力达到最大静摩擦力后，A 将开始滑动。本题最大静摩擦力可近似为 μ m₁g = 0.3×5×10 = 15 N。</p>
+  </div>
+</div>
+
+<div class="footer">
+  高一物理前三章 · 提高题型精炼<br>
+  点击每题下方"显示答案"按钮即可查看详细解析；顶部可一键显示或隐藏全部答案
+</div>
+
+</div>
+
+<script>
+function toggleAns(btn) {
+  const box = btn.nextElementSibling;
+  if (box.classList.contains('show')) {
+    box.classList.remove('show');
+    btn.textContent = '显示答案';
+  } else {
+    box.classList.add('show');
+    btn.textContent = '隐藏答案';
+  }
+}
+
+function toggleAll(show) {
+  document.querySelectorAll('.answer-box').forEach(function(box) {
+    if (show) { box.classList.add('show'); } else { box.classList.remove('show'); }
+  });
+  document.querySelectorAll('.answer-toggle').forEach(function(btn) {
+    btn.textContent = show ? '隐藏答案' : '显示答案';
+  });
+}
+</script>
+</body>
+</html>
+<!-- （注：内容由AI生成） -->

@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>高一物理前两章测验 | 运动的描述与匀变速直线运动</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+  background: #f0f2f5;
+  color: #1a2e4b;
+  line-height: 1.8;
+  padding: 20px;
+}
+.container { max-width: 900px; margin: 0 auto; }
+.header {
+  background: linear-gradient(135deg, #1a2e4b 0%, #2d4e78 100%);
+  color: #fff;
+  padding: 40px 30px;
+  border-radius: 12px;
+  margin-bottom: 30px;
+}
+.header h1 { font-size: 28px; margin-bottom: 10px; }
+.header p { color: #c8d2e1; font-size: 15px; }
+.meta { display: flex; gap: 30px; margin-top: 20px; flex-wrap: wrap; }
+.meta span { font-size: 14px; color: #a0b4d0; }
+.meta span strong { color: #fff; }
+
+.section-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1a2e4b;
+  border-left: 4px solid #e8720c;
+  padding-left: 12px;
+  margin: 35px 0 20px;
+}
+
+.question-card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 25px 28px;
+  margin-bottom: 18px;
+  box-shadow: 0 2px 8px rgba(26,46,75,0.06);
+}
+.q-num {
+  display: inline-block;
+  background: #1a2e4b;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 2px 10px;
+  border-radius: 4px;
+  margin-right: 8px;
+}
+.q-type {
+  font-size: 12px;
+  color: #e8720c;
+  font-weight: 600;
+}
+.q-stem {
+  font-size: 15px;
+  margin: 12px 0 15px;
+  line-height: 1.8;
+}
+.options { margin-left: 10px; }
+.options p { font-size: 14px; margin: 6px 0; color: #3a4556; }
+
+.blank {
+  display: inline-block;
+  border-bottom: 1.5px solid #1a2e4b;
+  min-width: 80px;
+  text-align: center;
+  margin: 0 4px;
+}
+
+.answer-toggle {
+  background: #e8720c;
+  color: #fff;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+  margin-top: 15px;
+  transition: background 0.2s;
+}
+.answer-toggle:hover { background: #c95f08; }
+.answer-box {
+  display: none;
+  margin-top: 15px;
+  padding: 15px 18px;
+  background: #fef6ed;
+  border-left: 3px solid #e8720c;
+  border-radius: 0 6px 6px 0;
+  font-size: 14px;
+  color: #5a4a3a;
+  line-height: 1.9;
+}
+.answer-box.show { display: block; }
+.answer-box .ans-label {
+  font-weight: 700;
+  color: #e8720c;
+  margin-bottom: 6px;
+}
+
+.experiment-box {
+  background: #f8f9fb;
+  border: 1px solid #dde3ec;
+  border-radius: 8px;
+  padding: 18px;
+  margin: 15px 0;
+  font-size: 14px;
+}
+.experiment-box table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 13px;
+}
+.experiment-box th, .experiment-box td {
+  border: 1px solid #c8d0dc;
+  padding: 8px 10px;
+  text-align: center;
+}
+.experiment-box th {
+  background: #1a2e4b;
+  color: #fff;
+}
+
+.vt-graph {
+  width: 100%;
+  max-width: 450px;
+  margin: 15px auto;
+  display: block;
+}
+
+.formula {
+  font-family: "Cambria Math", "Times New Roman", serif;
+  font-style: italic;
+  background: #eef2f8;
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+
+.footer {
+  text-align: center;
+  padding: 30px;
+  color: #8a95a5;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .header { padding: 25px 20px; }
+  .header h1 { font-size: 22px; }
+  .question-card { padding: 18px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="header">
+  <h1>高一物理前两章综合测验</h1>
+  <p>第一章：运动的描述 &nbsp;|&nbsp; 第二章：匀变速直线运动的研究</p>
+  <div class="meta">
+    <span>满分：<strong>100分</strong></span>
+    <span>时间：<strong>60分钟</strong></span>
+    <span>g取：<strong>10 m/s²</strong></span>
+  </div>
+</div>
+
+<!-- ===== 一、选择题 ===== -->
+<div class="section-title">一、单项选择题（每题4分，共32分）</div>
+
+<div class="question-card">
+  <span class="q-num">1</span><span class="q-type">选择题</span>
+  <div class="q-stem">下列情况中的物体，可以看作质点的是（　　）</div>
+  <div class="options">
+    <p>A. 研究地球绕太阳的公转</p>
+    <p>B. 研究乒乓球的旋转效应</p>
+    <p>C. 研究花样滑冰运动员的动作姿态</p>
+    <p>D. 研究火车通过一座桥梁的时间</p>
+  </div>
+  <button class="answer-toggle" onclick="toggleAns(this)">显示答案</button>
+  <div class="answer-box">
+    <div class="ans-label">答案：A</div>
+    解析：研究地球公转时，地球大小远小于日地距离，可忽略。B、C中形状姿态是研究核心；D中火车长度直接影响过桥时间。
+  </div>
+</div>
+
+<div class="question-card">
+  <span class="q-num">2</span><span class="q-type">选择题</span>
+  <div class="q-stem">关于位移和路程，下列说法正确的是（　　）</div>
+  <div class="options">
+    <p>A. 位移是标量，路程是矢量</p>
+    <p>B. 物体做直线运动时，位移大小一定等于路程</p>
+    <p>C. 位移是描述位置变化的物理量，路程是实际运动轨迹的长度</p>
+    <p>D. 位移的大小可以大于路程</p>
+  </div>
+  <button class="answer-toggle" onclick="toggleAns(this)">显示答案</button>
+  <div class="answer-box">
+    <div class="ans-label">答案：C</div>
+    解析：位移是矢量，路程是标量，A错。只有单向直线运动时位移大小才等于路程，B错。位移大小≤路程，D错。
+  </div>
+</div>
+
+<div class="question-card">
+  <span class="q-num">3</span><span class="q-type">选择题</span>
+  <div class="q-stem">关于速度和加速度的关系，下列说法正确的是（　　）</div>
+  <div class="options">
+    <p>A. 速度越大，加速度一定越大</p>
+    <p>B. 速度变化量越大，加速度一定越大</p>
+    <p>C. 加速度方向保持不变，速度方向也保持不变</p>
+    <p>D. 加速度逐渐减小时，速度仍可能在增大</p>
+  </div>
+  <button class="answer-toggle" onclick="toggleAns(this)">显示答案</button>
+  <div class="answer-box">
+    <div class="ans-label">答案：D</div>
+    解析：加速度与速度大小无必然联系，A错。a=Δv/Δt，还取决于时间，B错。竖直上抛到最高点时a不变但速度方向会变，C错。只要a与v同向，即使a减小速度仍在增大，D对。
+  </div>
+</div>
+
+<div class="question-card">
+  <span class="q-num">4</span><span class="q-type">选择题</span>
+  <div class="q-stem">一物体做匀加速直线运动，初速度为2m/s，加速度为2m/s²，则第3秒末的速度和前3秒内的位移分别是（　　）</div>
+  <div class="options">
+    <p>A. 6m/s，12m</p>
+    <p>B. 8m/s，15m</p>
+    <p>C. 6m/s，15m</p>
+    <p>D. 8m/s，12m</p>
+  </div>
+  <button class="answer-toggle" onclick="toggleAns(this)">显示答案</button>
+  <div class="answer-box">
+    <div class="ans-label">答案：B</div>
+    解析：v = v₀ + at = 2 + 2×3 = 8 m/s；x = v₀t + ½at² = 2×3 + ½×2×9 = 6 + 9 = 15 m。
+  </div>
+</div>
+
+<div class="question-card">
+  <span class="q-num">5</span><span class="q-type">选择题</span>
+  <div class="q-stem">汽车以20m/s的速度行驶，刹车后做匀减速直线运动，加速度大小为5m/s²，则刹车后6s内汽车的位移是（　　）</div>
+  <div class="options">
+    <p>A. 30m</p>
+    <p>B. 40m</p>
+    <p>C. 50m</p>
+    <p>D. 60m</p>
+  </div>
+  <button class="answer-toggle" onclick="toggleAns(this)">显示答案</button>
+  <div class="answer-box">
+    <div class="ans-label">答案：B</div>
+    解析：刹车时间 t₀ = v₀/a = 20/5 = 4s。车4s就停了，6s内位移=4s内位移。x = v₀²/(2a) = 400/10 = 40m。
+  </div>
+</div>
+
+<div class="question-card">
+  <span class="q-num">6</span><span class="q-type">选择题</span>
+  <div class="q-stem">关于自由落体运动，下列说法正确的是（　　）</div>
+  <div class="options">
+    <p>A. 物体只在重力作用下的运动就是自由落体</p>
+    <p>B. 自由落体运动的加速度在地球各处都一样大</p>
+    <p>C. 质量大的物体自由落体的加速度大</p>
+    <p>D. 自由落体是初速度为零、加速度为g的匀加速直线运动</p>
+  </div>
+  <button class="answer-toggle" onclick="toggleAns(this)">显示答案</button>
+  <div class="answer-box">
+    <div class="ans-label">答案：D</div>
+    解析：自由落体要求初速度为零，A错。g随纬度和高度变化，B错。同一地点g与质量无关，C错。
+  </div>
+</div>
+
+<div class="question-card">
+  <span class="q-num">7</span><span class="q-type">选择题</span>
+  <div class="q-stem">一物体从高处自由下落，落地时速度为20m/s，则物体下落的高度为（g取10m/s²）（　　）</div>
+  <div class="options">
+    <p>A. 20m</p>
+    <p>B. 40m</p>
+    <p>C. 60m</p>
+    <p>D. 80m</p>
+  </div>
+  <button class="answer-toggle" onclick="toggleAns(this)">显示答案</button>
+  <div class="answer-box">
+    <div class="ans-label">答案：A</div>
+    解析：由 v² = 2gh，得 h = v²/(2g) = 400/20 = 20m。
+  </div>
+</div>
+
+<div class="question-card">
+  <span class="q-num">8</span><span class="q-type">选择题</span>
+  <div class="q-stem">在匀变速直线运动中，下列说法正确的是（　　）</div>
+  <div class="options">
+    <p>A. 相同时间内位移的变化相同</p>
+    <p>B. 相同时间内速度的变化相同</p>
+    <p>C. 加速度均匀变化</p>
+    <p>D. 速度和时间成正比</p>
+  </div>
+  <button class="answer-toggle" onclick="toggleAns(this)">显示答案</button>
+  <div class="answer-box">
+    <div class="ans-label">答案：B</div>
+    解析：匀变速a恒定，Δv = aΔt，相同时间速度变化相同，B对。连续相等时间内位移差恒定（Δx=aT²），但位移本身的变化量相同是指位移差，A表述不准确。a恒定不变，C错。只有v₀=0时v才与t成正比，D错。
+  </div>
+</div>
+
+<!-- ===== 二、填空题 ===== -->
+<div class="section-title">二、填空题（每空3分，共24分）</div>
+
+<div class="question-card">
+  <span class="q-num">9</span><span class="q-type">填空题</span>
+  <div class="q-stem">
+    质点是一种<span class="blank">　　　　　　</span>模型，当物体的<span class="blank">　　　　　　</span>和<span class="blank">　　　　　　</span>对研究问题的影响可以忽略时，物体可视为质点。
+  </div>
+  <button class="answer-toggle" onclick="toggleAns(this)">显示答案</button>
+  <div class="answer-box">
+    <div class="ans-label">答案：理想化；大小；形状</div>
+    质点是物理学中为简化问题引入的理想化模型，实际不存在。
+  </div>
+</div>
+
+<div class="question-card">
+  <span class="q-num">10</span><span class="q-type">填空题</span>
+  <div class="q-stem">
+    加速度是描述物体<span class="blank">　　　　　　</span>的物理量，其定义式为 <span class="formula">a = Δv/Δt</span>，方向与<span class="blank">　　　　　　</span>方向相同。
+  </div>
+  <button class="answer-toggle" onclick="toggleAns(this)">显示答案</button>
+  <div class="answer-box">
+    <div class="ans-label">答案：速度变化快慢；速度变化量（Δv）</div>
+    加速度方向与速度变化量方向一致，与速度方向无必然联系。
+  </div>
+</div>
+
+<div class="question-card">
+  <span class="q-num">11</span><span class="q-type">填空题</span>
+  <div class="q-stem">
+    匀变速直线运动的四个基本公式：速度公式 <span class="formula">v = v₀ + at</span>；位移公式 <span class="formula">x = v₀t + ½at²</span>；速度位移公式 <span class="formula">v² - v₀² = <span class="blank">　　　　　　</span></span>；平均速度公式 <span class="formula">v̄ = <span class="blank">　　　　　　</span></span>。
+  </div>
+  <button class="answer-toggle" onclick="toggleAns(this)">显示答案</button>
+  <div class="answer-box">
+    <div class="ans-label">答案：2ax；(v₀+v)/2</div>
+    注意：平均速度公式仅适用于匀变速直线运动。
+  </div>
+</div>
+
+<div class="question-card">
+  <span class="q-num">12</span><span class="q-type">填空题</span>
+  <div class="q-stem">
+    电磁打点计时器使用 <span class="blank">　　　　　　</span>V的交流电源，当电源频率为50Hz时，每隔 <span class="blank">　　　　　　</span>s打一个点。
+  </div>
+  <button class="answer-toggle" onclick="toggleAns(this)">显示答案</button>
+  <div class="answer-box">
+    <div class="ans-label">答案：4~6；0.02</div>
+    电火花计时器使用220V交流电源，但打点周期同样是0.02s。
+  </div>
+</div>
+
+<!-- ===== 三、实验题 ===== -->
+<div class="section-title">三、实验题（共24分）</div>
+
+<div class="question-card">
+  <span class="q-num">13</span><span class="q-type">实验题</span>
+  <div class="q-stem">
+    在"探究小车速度随时间变化的规律"实验中：<br><br>
+    <strong>（1）（2分）</strong>实验中所用的打点计时器是<span class="blank">　　　　　　</span>式，使用的是<span class="blank">　　　　　　</span>电源。<br><br>
+    <strong>（2）（6分）</strong>下图是实验中得到的一条纸带，从O点开始每5个点取一个计数点（即相邻计数点间有5个打点间隔），分别标为A、B、C、D、E、F。测得各相邻计数点间的距离如下表所示：
+  </div>
+
+  <div class="experiment-box">
+    <table>
+      <tr><th>计数点</th><th>OA</th><th>AB</th><th>BC</th><th>CD</th><th>DE</th><th>EF</th></tr>
+      <tr><td>距离(cm)</td><td>1.50</td><td>2.10</td><td>2.70</td><td>3.30</td><td>3.90</td><td>4.50</td></tr>
+    </table>
+    请回答：
+    <p style="margin-top:10px;">① 相邻两个计数点之间的时间间隔 T = <span class="blank">　　　　　　</span> s</p>
+    <p>② 打C点时小车的瞬时速度 v<sub>C</sub> = <span class="blank">　　　　　　</span> m/s</p>
+    <p>③ 小车的加速度 a = <span class="blank">　　　　　　</span> m/s²（用逐差法计算）</p>
+  </div>
+
+  <div class="q-stem" style="margin-top:15px;">
+    <strong>（3）（4分）</strong>请在下方坐标纸上画出小车的v-t图像（要求：标出坐标轴物理量和单位，描点并拟合直线）。根据你画出的图像说明小车做什么运动？
+  </div>
+
+  <svg class="vt-graph" viewBox="0 0 450 320">
+    <!-- 坐标轴 -->
+    <line x1="60" y1="280" x2="420" y2="280" stroke="#333" stroke-width="1.5"/>
+    <line x1="60" y1="280" x2="60" y2="30" stroke="#333" stroke-width="1.5"/>
+    <!-- 箭头 -->
+    <polygon points="420,280 412,276 412,284" fill="#333"/>
+    <polygon points="60,30 56,38 64,38" fill="#333"/>
+    <!-- 刻度 -->
+    <text x="55" y="285" font-size="11" text-anchor="end" fill="#666">0</text>
+    <text x="55" y="240" font-size="11" text-anchor="end" fill="#666">0.1</text>
+    <text x="55" y="200" font-size="11" text-anchor="end" fill="#666">0.2</text>
+    <text x="55" y="160" font-size="11" text-anchor="end" fill="#666">0.3</text>
+    <text x="55" y="120" font-size="11" text-anchor="end" fill="#666">0.4</text>
+    <text x="55" y="80" font-size="11" text-anchor="end" fill="#666">0.5</text>
+    <text x="120" y="298" font-size="11" text-anchor="middle" fill="#666">0.1</text>
+    <text x="180" y="298" font-size="11" text-anchor="middle" fill="#666">0.2</text>
+    <text x="240" y="298" font-size="11" text-anchor="middle" fill="#666">0.3</text>
+    <text x="300" y="298" font-size="11" text-anchor="middle" fill="#666">0.4</text>
+    <text x="360" y="298" font-size="11" text-anchor="middle" fill="#666">0.5</text>
+    <!-- 标签 -->
+    <text x="425" y="285" font-size="12" fill="#333">t/s</text>
+    <text x="50" y="25" font-size="12" fill="#333" text-anchor="middle">v/(m·s⁻¹)</text>
+    <!-- 网格线（淡） -->
+    <line x1="60" y1="240" x2="400" y2="240" stroke="#eee" stroke-width="0.5"/>
+    <line x1="60" y1="200" x2="400" y2="200" stroke="#eee" stroke-width="0.5"/>
+    <line x1="60" y1="160" x2="400" y2="160" stroke="#eee" stroke-width="0.5"/>
+    <line x1="60" y1="120" x2="400" y2="120" stroke="#eee" stroke-width="0.5"/>
+    <line x1="60" y1="80" x2="400" y2="80" stroke="#eee" stroke-width="0.5"/>
+    <line x1="120" y1="40" x2="120" y2="280" stroke="#eee" stroke-width="0.5"/>
+    <line x1="180" y1="40" x2="180" y2="280" stroke="#eee" stroke-width="0.5"/>
+    <line x1="240" y1="40" x2="240" y2="280" stroke="#eee" stroke-width="0.5"/>
+    <line x1="300" y1="40" x2="300" y2="280" stroke="#eee" stroke-width="0.5"/>
+    <line x1="360" y1="40" x2="360" y2="280" stroke="#eee" stroke-width="0.5"/>
+  </svg>
+
+  <div class="q-stem" style="margin-top:10px;">
+    <strong>（4）（4分）</strong>若小车从O点由静止开始运动，请利用你上面求得的加速度，计算小车在打E点时的速度。
+  </div>
+  
+  <div class="q-stem" style="margin-top:10px;">
+    <strong>（5）（4分）</strong>求C点瞬时速度v。
+  </div>
+  <div class="q-stem" style="margin-top:10px;">
+    <strong>（6）（4分）</strong>用逐差法求物体加速度a。
+  </div>
+
+  <button class="answer-toggle" onclick="toggleAns(this)">显示答案</button>
+  <div class="answer-box">
+    <div class="ans-label">参考答案：</div>
+    <p><strong>（1）</strong>电磁（或电火花）；交流</p>
+    <p><strong>（2）</strong>① T = 5×0.02 = <strong>0.1 s</strong></p>
+    <p>② v<sub>C</sub> = (x<sub>BC</sub> + x<sub>CD</sub>) / (2T) = (2.70 + 3.30)cm / (2×0.1s) = 6.00cm/0.2s = <strong>0.30 m/s</strong></p>
+    <p>③ 逐差法：a = [(CD+DE+EF) - (OA+AB+BC)] / (9T²)</p>
+    <p>= [(3.30+3.90+4.50) - (1.50+2.10+2.70)] cm / (9×0.01s²)</p>
+    <p>= (11.70 - 6.30)cm / 0.09s² = 5.40cm/0.09s² = <strong>0.60 m/s²</strong></p>
+    <p><strong>（3）</strong>v-t图像：描点为(0.05,0.18)(0.15,0.24)(0.25,0.30)(0.35,0.36)(0.45,0.42)，拟合为一条倾斜直线。小车做<strong>匀加速直线运动</strong>。</p>
+    <p><strong>（4）</strong>v<sub>E</sub> = v<sub>C</sub> + a×2T = 0.30 + 0.60×0.2 = <strong>0.42 m/s</strong></p>
+    <p>（或用 v<sub>E</sub> = (DE+EF)/(2T) = (3.90+4.50)cm/0.2s = 42cm/0.2s = 0.42m/s）</p>
+  </div>
+</div>
+
+<!-- ===== 四、计算题 ===== -->
+<div class="section-title">四、计算题（共30分）</div>
+
+<div class="question-card">
+  <span class="q-num">14</span>
+  <div class="q-stem">
+    （10分）一物体从离地面高45m处自由下落，g取10m/s²。求：<br>
+    （1）物体落地所需的时间；<br>
+    （2）物体落地时的速度大小；<br>
+    （3）物体落地前最后1s内的位移。
+  </div>
+  <button class="answer-toggle" onclick="toggleAns(this)">显示答案</button>
+  <div class="answer-box">
+    <div class="ans-label">参考答案：</div>
+    <p>（1）由 h = ½gt²，得 t = √(2h/g) = √(2×45/10) = √9 = <strong>3s</strong></p>
+    <p>（2）v = gt = 10×3 = <strong>30 m/s</strong>（或 v²=2gh，v=√900=30m/s）</p>
+    <p>（3）前2s内的位移：h₂ = ½×10×2² = 20m</p>
+    <p>最后1s位移：Δh = h - h₂ = 45 - 20 = <strong>25m</strong></p>
+  </div>
+</div>
+
+<div class="question-card">
+  <span class="q-num">15</span>
+  <div class="q-stem">
+    （10分）汽车在平直公路上以10m/s的速度匀速行驶，因前方道路施工，司机刹车使汽车做匀减速直线运动，加速度大小为2m/s²。求：<br>
+    （1）汽车刹车后3s末的速度；<br>
+    （2）汽车刹车后6s内的位移；<br>
+    （3）汽车在停止前最后1s内的位移。
+  </div>
+  <button class="answer-toggle" onclick="toggleAns(this)">显示答案</button>
+  <div class="answer-box">
+    <div class="ans-label">参考答案：</div>
+    <p>先求刹车总时间：t₀ = v₀/a = 10/2 = 5s（即5s后车已停止）</p>
+    <p>（1）3s &lt; 5s，车仍在运动：v = v₀ - at = 10 - 2×3 = <strong>4 m/s</strong></p>
+    <p>（2）6s &gt; 5s，车5s已停，位移等于5s内位移：x = v₀²/(2a) = 100/4 = <strong>25 m</strong></p>
+    <p>（3）用逆向思维：最后1s的位移等于从静止开始匀加速1s的位移：</p>
+    <p>Δx = ½at² = ½×2×1² = <strong>1 m</strong></p>
+  </div>
+</div>
+
+<div class="question-card">
+  <span class="q-num">16</span>
+  <div class="q-stem">
+    （10分）甲车以v₁=8m/s匀速直线运动，在甲车后方x₀=18m处的乙车从静止开始以a=2m/s²匀加速追赶甲车。求：<br>
+    （1）乙车追上甲车需要多长时间？<br>
+    （2）追上时乙车速度多大？<br>
+  </div>
+  <button class="answer-toggle" onclick="toggleAns(this)">显示答案</button>
+  <div class="answer-box">
+    <div class="ans-label">参考答案：</div>
+追上条件：乙车位移 = 甲车位移 + 初始间距<br>
+1/2·a·t² = v₁·t + x₀<br>
+代入： 0.5×2×t² = 8t +18<br>
+整理方程： t² − 8t −18 = 0<br>
+求根：t = [8 ±√(64+72)] /2 = 4±√34<br>
+时间取正：t = 4+√34 ≈ 9.83 s<br>
+(2)乙车速度 v乙 = a·t =2×(4+√34)=8+2√34 ≈19.66 m/s<br>
+<br>
+<strong>答案：</strong><br>
+（1）追上时间：t = (4+√34) s ≈9.83 s<br>
+（2）乙车速度：v = (8+2√34) m/s ≈19.66 m/s
+
+  </div>
+</div>
+
+
+<div class="footer">
+  高一物理前两章综合测验 · 运动的描述与匀变速直线运动<br>
+  点击每题下方"显示答案"按钮即可查看详细解析
+</div>
+
+</div>
+
+<script>
+function toggleAns(btn) {
+  const box = btn.nextElementSibling;
+  if (box.classList.contains('show')) {
+    box.classList.remove('show');
+    btn.textContent = '显示答案';
+  } else {
+    box.classList.add('show');
+    btn.textContent = '隐藏答案';
+  }
+}
+</script>
+</body>
+</html>
