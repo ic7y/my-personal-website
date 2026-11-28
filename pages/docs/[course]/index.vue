@@ -1,25 +1,29 @@
 <template>
-  <div class="docs-page-layout">
-    <aside class="docs-sidebar">
-      <h2>{{ course.title }}</h2>
-      <p class="course-description">{{ course.description }}</p>
-      <nav>
-        <ul>
-          <li v-for="doc in course.docs" :key="doc.key">
-            <NuxtLink :to="`/docs/${course.key}/${doc.key}`" class="doc-link">
-              {{ doc.title }}
-            </NuxtLink>
-          </li>
-        </ul>
-      </nav>
-    </aside>
+  <div v-if="course" class="page-shell course-page">
+    <nav class="breadcrumb" aria-label="面包屑">
+      <NuxtLink to="/docs">课程文档</NuxtLink>
+      <span class="breadcrumb-sep" aria-hidden="true">/</span>
+      <span aria-current="page">{{ course.title }}</span>
+    </nav>
 
-    <section class="docs-content">
-      <div class="docs-intro">
-        <h1>{{ course.title }}</h1>
-        <p>请从左侧选择一个文档。</p>
-      </div>
-    </section>
+    <header class="course-head surface-card">
+      <span class="chip">{{ course.docs.length }} 篇文档</span>
+      <h1>{{ course.title }}</h1>
+      <p class="course-description">{{ course.description }}</p>
+      <p class="docs-hint">从顶部“课程”菜单可以快速切换课程，也可以从下方列表直接进入文档。</p>
+    </header>
+
+    <nav class="doc-nav" aria-label="课程文档">
+      <ul class="doc-list">
+        <li v-for="(doc, index) in course.docs" :key="`${doc.file}-${doc.title}`">
+          <NuxtLink :to="`/docs/${course.key}/${doc.key}`" class="doc-link surface-card">
+            <span class="doc-index">{{ String(index + 1).padStart(2, '0') }}</span>
+            <span class="doc-title">{{ doc.title }}</span>
+            <span class="doc-arrow" aria-hidden="true">→</span>
+          </NuxtLink>
+        </li>
+      </ul>
+    </nav>
   </div>
 </template>
 
@@ -34,69 +38,129 @@ const course = getCourse(courseKey)
 if (!course) {
   throw createError({ statusCode: 404, statusMessage: '未找到课程' })
 }
+
+useHead({
+  title: course ? `${course.title} · Amigo` : '课程文档 · Amigo',
+  meta: [{ name: 'description', content: course?.description || '课程文档' }]
+})
 </script>
 
 <style scoped>
-.docs-page-layout {
-  display: grid;
-  grid-template-columns: minmax(260px, 300px) minmax(0, 1fr);
+.course-page {
+  display: flex;
+  flex-direction: column;
   gap: 1rem;
-  max-width: 1180px;
-  margin: 0 0.75rem 1rem;
-  padding: 1.5rem 0.75rem 2rem;
 }
 
-.docs-sidebar {
-  padding: 1.5rem;
-  border: 1px solid #e5e7eb;
-  border-radius: 24px;
-  background: #ffffff;
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--muted);
+  font-size: 0.86rem;
 }
 
-.docs-sidebar h2 {
-  margin-top: 0;
+.breadcrumb a {
+  color: var(--brand-700);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+.breadcrumb-sep {
+  color: #c3d2c9;
+}
+
+.course-head {
+  padding: 1.9rem 2rem;
+  background: linear-gradient(135deg, #ffffff, #f7fdf9);
+}
+
+.course-head h1 {
+  margin: 0.55rem 0 0.3rem;
+  color: var(--ink);
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
 .course-description {
-  color: #6b7280;
-  margin-bottom: 1.25rem;
+  margin: 0;
+  color: var(--ink-soft);
 }
 
-.docs-sidebar ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
+.docs-hint {
+  margin: 0.6rem 0 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.doc-list {
   display: grid;
-  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .doc-link {
-  display: block;
-  padding: 0.9rem 1rem;
-  border-radius: 12px;
-  color: #111827;
-  background: #f8fafc;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.95rem 1.1rem;
+  border-radius: var(--radius-md);
+  color: var(--ink);
   text-decoration: none;
-  transition: background 0.2s ease;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease,
+    background 0.18s ease;
 }
 
 .doc-link:hover {
-  background: #e0f2fe;
+  transform: translateY(-2px);
+  border-color: var(--brand-200);
+  background: #fbfffc;
+  box-shadow: 0 20px 36px -30px rgba(20, 83, 45, 0.55);
 }
 
-.docs-content {
-  padding: 1.5rem;
-  border: 1px solid #e5e7eb;
-  border-radius: 16px;
-  background: #ffffff;
+.doc-index {
+  flex: 0 0 auto;
+  color: var(--brand-600);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
 }
 
-.docs-intro h1 {
-  margin-top: 0;
+.doc-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.5;
 }
 
-@media (max-width: 960px) {
-  .docs-page-layout {
+.doc-arrow {
+  flex: 0 0 auto;
+  color: #b3c6ba;
+  font-size: 1rem;
+  transition: color 0.18s ease, transform 0.18s ease;
+}
+
+.doc-link:hover .doc-arrow {
+  color: var(--brand-600);
+  transform: translateX(2px);
+}
+
+@media (max-width: 640px) {
+  .course-head {
+    padding: 1.3rem 1.2rem;
+  }
+
+  .doc-list {
     grid-template-columns: 1fr;
   }
 }

@@ -1,233 +1,451 @@
 <template>
-  <div>
-    <div v-if="mobileOpen" class="sidebar-overlay" @click="emitClose"></div>
-    <nav :class="['main-sidebar', { open: mobileOpen }]">
-      <ul class="sidebar-menu">
-        <li class="menu-item has-children">
-          <button
-            class="menu-toggle"
-            @click="toggleSubmenu('courses')"
-            :class="{ active: openSubmenus.courses }"
-          >
-            课程
-            <span class="arrow">▶</span>
-          </button>
-          <ul v-show="openSubmenus.courses" class="submenu">
-            <li><NuxtLink to="/docs/company-road" class="submenu-link">互联网公司职场之路</NuxtLink></li>
-            <li><NuxtLink to="/docs/bigdata-apply" class="submenu-link">大数据技术及应用</NuxtLink></li>
-            <li><NuxtLink to="/docs/bigdata-project" class="submenu-link">大数据分析项目实践</NuxtLink></li>
-            <li><NuxtLink to="/docs/software-data-engineering" class="submenu-link">软件工程</NuxtLink></li>
-            <li><NuxtLink to="/docs/c++" class="submenu-link">面向对象程序设计</NuxtLink></li>
-            <li><NuxtLink to="/docs/competitions" class="submenu-link">比赛</NuxtLink></li>
-          </ul>
-        </li>
+  <header ref="headerRef" class="site-header">
+    <NuxtLink to="/" class="site-brand" @click="closeMenus">
+      <span class="brand-mark" aria-hidden="true">A</span>
+      <span class="brand-text">
+        <strong>Amigo</strong>
+        <small>的个人主页</small>
+      </span>
+    </NuxtLink>
 
-        <li class="menu-item has-children">
-          <button
-            class="menu-toggle"
-            @click="toggleSubmenu('thoughts')"
-            :class="{ active: openSubmenus.thoughts }"
-          >
-            随感
-            <span class="arrow">▶</span>
-          </button>
-          <ul v-show="openSubmenus.thoughts" class="submenu">
-            <li><NuxtLink to="/blog/2024" class="submenu-link">2024 年随笔</NuxtLink></li>
-            <li><NuxtLink to="/blog/tech" class="submenu-link">技术杂谈</NuxtLink></li>
-          </ul>
-        </li>
+    <nav class="top-navigation" aria-label="主导航">
+      <NuxtLink to="/" class="top-link" :class="{ 'is-active': isHome }" @click="closeMenus">首页</NuxtLink>
 
-        <li>
-          <NuxtLink to="/about" class="menu-link">关于我</NuxtLink>
-        </li>
-      </ul>
+      <div class="nav-dropdown">
+        <button
+          type="button"
+          class="top-link dropdown-trigger"
+          :class="{ 'is-active': isCoursesActive, 'is-open': activeMenu === 'courses' }"
+          :aria-expanded="activeMenu === 'courses'"
+          aria-haspopup="true"
+          @click="toggleMenu('courses')"
+        >
+          课程 <span class="chevron" aria-hidden="true"></span>
+        </button>
+        <div v-if="activeMenu === 'courses'" class="dropdown-panel course-panel">
+          <div class="course-list" aria-label="课程列表">
+            <NuxtLink to="/docs" class="course-overview-link" @click="closeMenus">
+              全部课程
+            </NuxtLink>
+            <button
+              v-for="course in docsCourses"
+              :key="course.key"
+              type="button"
+              class="course-option"
+              :class="{ selected: selectedCourseKey === course.key }"
+              :aria-expanded="selectedCourseKey === course.key"
+              @click="selectedCourseKey = course.key"
+            >
+              <span>{{ course.title }}</span>
+              <span class="option-chevron" aria-hidden="true">›</span>
+            </button>
+          </div>
+
+          <div class="document-list">
+            <template v-if="selectedCourse">
+              <NuxtLink
+                :to="`/docs/${selectedCourse.key}`"
+                class="document-course-link"
+                @click="closeMenus"
+              >
+                {{ selectedCourse.title }} <span aria-hidden="true">→</span>
+              </NuxtLink>
+              <NuxtLink
+                v-for="doc in selectedCourse.docs"
+                :key="`${doc.file}-${doc.title}`"
+                :to="`/docs/${selectedCourse.key}/${doc.key}`"
+                class="document-option"
+                :class="{ active: route.path === `/docs/${selectedCourse.key}/${doc.key}` }"
+                @click="closeMenus"
+              >
+                {{ doc.title }}
+              </NuxtLink>
+            </template>
+            <p v-else class="empty-documents">暂无课程</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-dropdown">
+        <button
+          type="button"
+          class="top-link dropdown-trigger"
+          :class="{ 'is-active': isThoughtsActive, 'is-open': activeMenu === 'thoughts' }"
+          :aria-expanded="activeMenu === 'thoughts'"
+          aria-haspopup="true"
+          @click="toggleMenu('thoughts')"
+        >
+          随感 <span class="chevron" aria-hidden="true"></span>
+        </button>
+        <div v-if="activeMenu === 'thoughts'" class="dropdown-panel thoughts-panel">
+          <NuxtLink to="/blog" class="course-overview-link" @click="closeMenus">全部随感</NuxtLink>
+          <NuxtLink to="/blog/2024" class="document-option" @click="closeMenus">2024 年随笔</NuxtLink>
+          <NuxtLink to="/blog/tech" class="document-option" @click="closeMenus">技术杂谈</NuxtLink>
+        </div>
+      </div>
+
+      <NuxtLink to="/about" class="top-link" :class="{ 'is-active': isAbout }" @click="closeMenus">关于我</NuxtLink>
     </nav>
-  </div>
+  </header>
 </template>
 
-<script setup>
-import { reactive, toRef, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import { docsCourses } from '~/utils/docs'
 
-const props = defineProps({
-  mobileOpen: { type: Boolean, default: false }
+const route = useRoute()
+const headerRef = ref<HTMLElement | null>(null)
+const activeMenu = ref<'courses' | 'thoughts' | null>(null)
+const selectedCourseKey = ref(docsCourses[0]?.key ?? '')
+
+const isHome = computed(() => route.path === '/')
+const isAbout = computed(() => route.path === '/about')
+const isCoursesActive = computed(() => route.path === '/docs' || route.path.startsWith('/docs/'))
+const isThoughtsActive = computed(() => route.path === '/blog' || route.path.startsWith('/blog/'))
+
+const routeCourseKey = computed(() => {
+  const courseKey = route.params.course
+  return typeof courseKey === 'string' ? courseKey : ''
 })
-const emit = defineEmits(['close'])
+const selectedCourse = computed(
+  () => docsCourses.find((course) => course.key === selectedCourseKey.value) ?? null
+)
 
-const mobileOpen = toRef(props, 'mobileOpen')
-
-const openSubmenus = reactive({
-  courses: false,
-  thoughts: false
-})
-
-const toggleSubmenu = (key) => {
-  openSubmenus[key] = !openSubmenus[key]
-}
-
-const emitClose = () => emit('close')
-
-let ro = null
-const updateSidebarWidth = () => {
-  if (typeof window === 'undefined') return
-  const mq = window.matchMedia('(max-width: 768px)')
-  if (mq.matches) {
-    document.documentElement.style.setProperty('--main-sidebar-width', '0px')
+const toggleMenu = (menu: 'courses' | 'thoughts') => {
+  if (activeMenu.value === menu) {
+    activeMenu.value = null
     return
   }
-  const el = document.querySelector('.main-sidebar')
-  if (!el) return
-  const w = Math.round(el.getBoundingClientRect().width) || 260
-  document.documentElement.style.setProperty('--main-sidebar-width', `${w}px`)
+
+  if (menu === 'courses' && docsCourses.some((course) => course.key === routeCourseKey.value)) {
+    selectedCourseKey.value = routeCourseKey.value
+  }
+  activeMenu.value = menu
 }
 
+const closeMenus = () => {
+  activeMenu.value = null
+}
+
+const onDocumentClick = (event: MouseEvent) => {
+  if (event.target instanceof Node && !headerRef.value?.contains(event.target)) {
+    closeMenus()
+  }
+}
+
+const onDocumentKeydown = (event: KeyboardEvent) => {
+  if (event.key === 'Escape') closeMenus()
+}
+
+watch(() => route.fullPath, closeMenus)
+
 onMounted(() => {
-  // initial sync
-  nextTick(() => {
-    updateSidebarWidth()
-    // ResizeObserver to watch sidebar size changes
-    if (typeof window !== 'undefined' && window.ResizeObserver) {
-      ro = new ResizeObserver(() => updateSidebarWidth())
-      const el = document.querySelector('.main-sidebar')
-      if (el) ro.observe(el)
-    }
-    window.addEventListener('resize', updateSidebarWidth)
-  })
+  document.addEventListener('click', onDocumentClick)
+  document.addEventListener('keydown', onDocumentKeydown)
 })
 
 onBeforeUnmount(() => {
-  if (ro && ro.disconnect) ro.disconnect()
-  window.removeEventListener('resize', updateSidebarWidth)
-})
-
-watch(mobileOpen, () => {
-  // sidebar may slide in/out on mobile; recalc after DOM updates
-  nextTick(updateSidebarWidth)
+  document.removeEventListener('click', onDocumentClick)
+  document.removeEventListener('keydown', onDocumentKeydown)
 })
 </script>
 
 <style scoped>
-.main-sidebar {
-  width: 260px;
-  background: #ecfdf5;
-  height: 100vh;
-  position: fixed;
+.site-header {
+  position: sticky;
   top: 0;
-  left: 0;
-  border-right: 1px solid #bbf7d0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  box-shadow: 2px 0 14px rgba(16, 185, 129, 0.08);
   z-index: 60;
-}
-
-.sidebar-menu {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.menu-item {
-  position: relative;
-}
-
-.menu-toggle,
-.menu-link {
   display: flex;
-  justify-content: space-between;
+  align-items: center;
+  gap: 2.25rem;
+  min-height: 66px;
+  padding: 0 5vw;
+  border-bottom: 1px solid rgba(20, 83, 45, 0.09);
+  background: rgba(255, 255, 255, 0.84);
+  box-shadow: 0 12px 32px -28px rgba(15, 23, 42, 0.6);
+  font-family: inherit;
+  backdrop-filter: blur(14px) saturate(1.25);
+}
+
+.site-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex: 0 0 auto;
+  color: var(--brand-900);
+  font-size: 1.02rem;
+  text-decoration: none;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #22c55e, #0d9f6e);
+  box-shadow: 0 10px 20px -12px rgba(13, 159, 110, 0.9);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.brand-text {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  white-space: nowrap;
+}
+
+.brand-text strong {
+  font-size: 1.02rem;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+
+.brand-text small {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.top-navigation {
+  display: flex;
+  align-items: stretch;
+  gap: 0.2rem;
+  height: 66px;
+}
+
+.nav-dropdown {
+  position: relative;
+  display: flex;
+}
+
+.top-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0 0.95rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 10px 10px 0 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 0.93rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+
+.top-link:hover,
+.top-link:focus-visible {
+  border-bottom-color: var(--brand-500);
+  background: var(--brand-50);
+  color: var(--brand-700);
+  outline: none;
+}
+
+.top-link.is-active {
+  border-bottom-color: var(--brand-600);
+  background: linear-gradient(to bottom, rgba(240, 253, 244, 0.55), rgba(240, 253, 244, 0));
+  color: var(--brand-700);
+}
+
+.chevron {
+  width: 6px;
+  height: 6px;
+  border-right: 1.6px solid currentColor;
+  border-bottom: 1.6px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.18s ease;
+}
+
+.top-link.is-open .chevron {
+  transform: translateY(1px) rotate(-135deg);
+}
+
+.dropdown-panel {
+  position: absolute;
+  top: calc(100% - 2px);
+  left: 0;
+  z-index: 70;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 0 0 18px 18px;
+  background: #fff;
+  box-shadow: 0 24px 50px -24px rgba(15, 23, 42, 0.35);
+  animation: panel-in 0.16s ease-out;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.course-panel {
+  display: grid;
+  grid-template-columns: minmax(220px, 270px) minmax(260px, 340px);
+  width: min(610px, calc(100vw - 2rem));
+}
+
+.course-list {
+  max-height: min(70vh, 560px);
+  overflow-y: auto;
+  padding: 0.7rem;
+  border-right: 1px solid var(--line);
+  background: #f7faf8;
+}
+
+.course-overview-link,
+.course-option,
+.document-option,
+.document-course-link {
+  display: flex;
   align-items: center;
   width: 100%;
-  padding: 14px 20px;
-  background: none;
-  border: none;
+  min-height: 42px;
+  padding: 0.62rem 0.75rem;
+  border: 0;
+  border-radius: 10px;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 0.88rem;
   text-align: left;
-  font-size: 16px;
-  font-weight: 500;
-  color: #333;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  border-radius: 0 40px 40px 0;
-}
-
-.menu-toggle:hover,
-.menu-link:hover {
-  background-color: #d1fae5;
-  color: #166534;
-  box-shadow: none;
-}
-
-.submenu {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  background: #fff;
-  border-top: 1px solid #eee;
-  border-bottom: 1px solid #eee;
-}
-
-.submenu-link {
-  display: block;
-  padding: 12px 20px 12px 28px;
-  color: #555;
   text-decoration: none;
-  font-weight: 400;
-  transition: all 0.2s;
-  border-radius: 0 28px 28px 0;
-}
-.submenu-link:hover {
-  color: #166534 !important;
-  background: #dcfce7 !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
 }
 
-.menu-toggle.active .arrow {
-  color: #166534;
+.course-overview-link {
+  margin-bottom: 0.4rem;
+  color: var(--brand-700);
+  font-weight: 700;
 }
 
-.menu-link.active {
-  color: #166534 !important;
-  background: #d1fae5 !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
+.course-option {
+  justify-content: space-between;
+  background: transparent;
 }
 
-.arrow {
-  transition: transform 0.3s ease;
-  font-size: 12px;
-  color: #888;
+.course-option:hover,
+.course-option.selected,
+.course-overview-link:hover {
+  background: var(--brand-100);
+  color: var(--brand-900);
 }
 
-.menu-toggle.active .arrow {
-  transform: rotate(90deg);
+.option-chevron {
+  margin-left: 0.5rem;
+  color: #9fb3a8;
+  font-size: 1.3rem;
+  line-height: 1;
 }
 
-.menu-link.active {
-  color: #42b983 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
+.document-list {
+  max-height: min(70vh, 560px);
+  overflow-y: auto;
+  padding: 0.7rem;
 }
 
-@media (max-width: 768px) {
-  .main-sidebar {
-    width: 80%;
-    max-width: 320px;
-    transform: translateX(-100%);
-    transition: transform 0.28s ease;
-    height: 100vh;
+.document-course-link {
+  justify-content: space-between;
+  margin-bottom: 0.4rem;
+  color: var(--brand-700);
+  font-weight: 700;
+}
+
+.document-option:hover,
+.document-option.active,
+.document-course-link:hover {
+  background: var(--brand-50);
+  color: var(--brand-700);
+}
+
+.document-option.active {
+  font-weight: 600;
+  box-shadow: inset 2px 0 0 var(--brand-500);
+}
+
+.empty-documents {
+  padding: 0.5rem 0.75rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.thoughts-panel {
+  width: 210px;
+  padding: 0.5rem;
+}
+
+@media (max-width: 760px) {
+  .site-header {
+    display: block;
+    padding: 0.6rem 1rem 0;
   }
-  .main-sidebar.open {
-    transform: translateX(0);
+
+  .site-brand {
+    padding: 0.2rem 0.25rem 0.55rem;
   }
-  .sidebar-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.45);
-    z-index: 50;
+
+  .brand-text small {
+    display: none;
   }
-  .menu-toggle,
-  .menu-link {
-    padding: 12px 16px;
-    font-size: 15px;
+
+  .top-navigation {
+    gap: 0;
+    height: 46px;
+  }
+
+  .top-link {
+    padding: 0 0.7rem;
+    font-size: 0.88rem;
+  }
+
+  .course-panel {
+    left: -4.9rem;
+    grid-template-columns: minmax(145px, 42%) minmax(180px, 58%);
+    width: min(610px, calc(100vw - 1rem));
+  }
+
+  .course-list,
+  .document-list {
+    max-height: 65vh;
+    padding: 0.5rem;
+  }
+
+  .course-option,
+  .course-overview-link,
+  .document-option,
+  .document-course-link {
+    padding: 0.55rem 0.6rem;
+    font-size: 0.82rem;
+  }
+
+  .thoughts-panel {
+    left: -3.6rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .site-header {
+    padding-right: 0.5rem;
+    padding-left: 0.5rem;
+  }
+
+  .top-link {
+    padding: 0 0.5rem;
+    font-size: 0.82rem;
   }
 }
 </style>

@@ -29,11 +29,11 @@
       <button class="action-btn action-btn--primary" bindtap="authorizeLogin" style="flex:1;">{{role === 'admin' ? '身份确认' : '登录 / 身份确认'}}</button>
     </view>
     <!-- 调试信息面板 -->
-    <view style="margin-top:16rpx;padding:16rpx 20rpx;background:#f8fafc;border-radius:16rpx;font-size:20rpx;color:#64748b;line-height:1.7;word-break:break-all;">
+    <!-- <view style="margin-top:16rpx;padding:16rpx 20rpx;background:#f8fafc;border-radius:16rpx;font-size:20rpx;color:#64748b;line-height:1.7;word-break:break-all;">
       <view>openid：{{openid}}</view>
       <view>unionid：{{unionid}}</view>
       <view>昵称：{{nickname}}｜role：{{role}}｜platform：{{platform}}</view>
-    </view>
+    </view> -->
     <!-- 扫码进入：该桌台订单信息聚焦标题 -->
     <view wx:if="{{isTableEntry && table}}" style="margin-top:8rpx;padding:16rpx 20rpx;background:#fff7ed;border:1rpx solid #ffedd5;border-radius:16rpx;">
       <view style="font-size:28rpx;font-weight:600;color:#f97316;">桌号 {{table.tableNumber}} 的订单信息</view>
@@ -88,13 +88,13 @@
               </view>
             </view>
 
-            <!-- 第四行：订单状态（点击触发状态修改）+ 新订单按钮 -->
+            <!-- 第四行：订单状态（点击触发状态修改）+ 新计时按钮 -->
             <view style="margin-top:4rpx; display:flex; align-items:center; gap:10rpx; font-size:26rpx; flex-wrap:wrap; color:{{item.currentOrderStatusCode === 1 ? '#dc2626' : '#2563eb'}};">
               <view bindtap="modifyOrderStatus" data-table-id="{{item.id}}" style="display:flex; align-items:center; gap:4rpx;">
                 <text>状态：</text>
                 <text>{{item.currentOrderStatus || '无订单'}}</text>
               </view>
-              <button wx:if="{{role === 'admin'}}" size="mini" bindtap="openNewOrder" data-table-id="{{item.id}}" data-table-number="{{item.tableNumber}}" style="margin:0;padding:2rpx 18rpx;font-size:22rpx;line-height:1.7;border-radius:12rpx;background:#fff1e0;color:#16a34a;">新订单</button>
+              <button wx:if="{{role === 'admin'}}" size="mini" bindtap="openNewOrder" data-table-id="{{item.id}}" data-table-number="{{item.tableNumber}}" style="margin:0;padding:2rpx 18rpx;font-size:22rpx;line-height:1.7;border-radius:12rpx;background:#fff1e0;color:#16a34a;">新计时</button>
             </view>
           </view>
         </view>

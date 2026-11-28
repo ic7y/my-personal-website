@@ -18,9 +18,17 @@ export const docsCourses: CourseItem[] = [
     title: '互联网公司职场之路',
     description: '浏览企业职业发展、求职经验和职场规划文档。',
     docs: [
-      { key: 'company-road', title: '互联网公司职场之路', file: 'company-road/company-road.md' },
-      { key: 'phy-pretest', title: '中考摸底', file: 'company-road/phy-pretest.md' },
-      { key: 'physics', title: '高一物理', file: 'company-road/physics.md' }
+      { key: 'company-road', title: '互联网公司职场之路', file: 'company-road/company-road.md' }
+    ]
+  },
+  {
+    key: 'physics',
+    title: '高一物理',
+    description: '中考摸底与高一物理的练习与复习资料。',
+    docs: [
+      { key: 'phy-pretest', title: '中考摸底', file: 'physics/phy-pretest.md' },
+      { key: 'chapter1-2-test', title: '高一物理前2章测试', file: 'physics/chapter1-2-test.html' },
+      { key: 'chapter1-3-test', title: '高一物理前3章测试', file: 'physics/chapter1-3-test.html' }
     ]
   },
   {  key: 'bigdata-apply',

@@ -1,150 +1,89 @@
 <template>
   <div class="app-layout">
-    <header class="mobile-header">
-      <button class="hamburger" @click="mobileOpen = !mobileOpen" aria-label="Toggle menu">
-        <span class="hamburger-line"></span>
-        <span class="hamburger-line"></span>
-        <span class="hamburger-line"></span>
-      </button>
-      <div class="mobile-title">个人主页</div>
-    </header>
-
-    <AppSidebar :mobile-open="mobileOpen" @close="mobileOpen = false" />
+    <AppSidebar />
 
     <main class="main-content">
       <NuxtPage />
     </main>
-    <footer v-if="route.path === '/'" class="site-footer"><a href="https://beian.miit.gov.cn" target="_blank" rel="noopener noreferrer">陕ICP备2025062258号-1</a></footer>
+
+    <footer class="site-footer">
+      <span class="footer-text">© {{ currentYear }} Amigo · 记录学习、课程与生活</span>
+      <a
+        class="footer-link"
+        href="https://beian.miit.gov.cn"
+        target="_blank"
+        rel="noopener noreferrer"
+      >陕ICP备2025062258号-1</a>
+    </footer>
   </div>
 </template>
 
 <script setup>
-import { ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
 import AppSidebar from '~/components/AppSidebar.vue'
 
-const mobileOpen = ref(false)
-const route = useRoute()
+const currentYear = new Date().getFullYear()
 
-const DOCSIFY_PATHS = ['/docs']
-if (process.client) {
-  const updateBodyClass = () => {
-    const isDocsify = DOCSIFY_PATHS.some(path => route.path.startsWith(path))
-    if (isDocsify) {
-      document.body.classList.remove('main-site-background')
-    } else {
-      document.body.classList.add('main-site-background')
-    }
-  }
-
-  updateBodyClass()
-
-  watch(
-    () => route.path,
-    () => updateBodyClass()
-  )
-}
+useHead({
+  title: 'Amigo 的个人主页',
+  htmlAttrs: { lang: 'zh-CN' }
+})
 </script>
 
 <style>
 @import '~/assets/css/tailwind.css';
 
-html, body {
-  height: 100%;
-  margin: 0;
+html,
+body {
+  min-height: 100%;
+}
+
+* {
+  box-sizing: border-box;
 }
 
 .app-layout {
   display: flex;
-  min-height: 100vh;
-}
-
-.mobile-header {
-  display: none;
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 56px;
-  background: #ffffff;
-  align-items: center;
-  justify-content: flex-start;
-  padding: 0 16px;
-  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.08);
-  z-index: 50;
-}
-
-.hamburger {
-  width: 38px;
-  height: 38px;
-  display: inline-flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 5px;
-  background: #f3f4f6;
-  border: 1px solid #d1d5db;
-  border-radius: 10px;
-  padding: 6px;
-  cursor: pointer;
-}
-
-.hamburger-line {
-  width: 100%;
-  height: 2px;
-  background: #111827;
-  border-radius: 2px;
-}
-
-.mobile-title {
-  margin-left: 12px;
-  font-weight: 600;
-  font-size: 1rem;
-  color: #111827;
+  min-height: 100vh;
 }
 
 .main-content {
   flex: 1;
-  padding: 1.5rem;
-  margin-left: 260px;
-  box-sizing: border-box;
-  min-height: 100vh;
-  padding-bottom: 72px;
-}
-
-@media (max-width: 768px) {
-  .app-layout {
-    flex-direction: column;
-  }
-
-  .mobile-header {
-    display: flex;
-  }
-
-  .main-content {
-    margin-left: 0;
-    padding: 80px 1rem 1rem;
-  }
+  width: 100%;
+  padding: 2rem 5vw 3rem;
 }
 
 .site-footer {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 56px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  background: #ffffff;
-  border-top: 1px solid #e5e7eb;
-  color: #374151;
-  font-size: 14px;
-  z-index: 40;
+  gap: 0.35rem 1.25rem;
+  padding: 1.4rem 5vw 1.8rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.footer-link {
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+
+.footer-link:hover {
+  color: var(--brand-700);
+  text-decoration: underline;
 }
 
 @media (max-width: 768px) {
+  .main-content {
+    padding: 1.25rem 1rem 2.25rem;
+  }
+
   .site-footer {
-    left: 0;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 1.1rem 1rem 1.5rem;
   }
 }
 </style>

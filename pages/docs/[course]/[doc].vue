@@ -1,30 +1,66 @@
 <template>
-  <div class="docs-page-layout">
-    <aside class="docs-sidebar">
-      <h2>{{ course.title }}</h2>
-      <p class="course-description">{{ course.description }}</p>
-      <nav>
-        <ul>
-          <li v-for="item in course.docs" :key="item.key">
-            <NuxtLink :to="`/docs/${course.key}/${item.key}`" class="doc-link" :class="{ active: item.key === doc.key }">
-              {{ item.title }}
-            </NuxtLink>
-          </li>
-        </ul>
-      </nav>
-    </aside>
-    <section class="docs-content">
-      <div class="doc-header">
-        <h1>{{ doc.title }}</h1>
-      </div>
-      <div class="doc-body" v-html="htmlContent"></div>
-    </section>
+  <div v-if="course && doc" class="page-shell doc-page">
+    <nav class="breadcrumb" aria-label="面包屑">
+      <NuxtLink to="/docs">课程文档</NuxtLink>
+      <span class="breadcrumb-sep" aria-hidden="true">/</span>
+      <NuxtLink :to="`/docs/${course.key}`">{{ course.title }}</NuxtLink>
+      <span class="breadcrumb-sep" aria-hidden="true">/</span>
+      <span class="breadcrumb-current" aria-current="page">{{ doc.title }}</span>
+    </nav>
+
+    <article class="docs-page-layout surface-card">
+      <section class="docs-content">
+        <header class="doc-header">
+          <h1>{{ doc.title }}</h1>
+          <p v-if="readingMinutes" class="doc-meta">约 {{ readingMinutes }} 分钟阅读</p>
+        </header>
+
+        <div v-if="loadFailed" class="doc-missing">
+          <p>该文档内容暂时无法加载，可能尚未上传。</p>
+          <p>
+            你可以返回
+            <NuxtLink :to="`/docs/${course.key}`">《{{ course.title }}》课程目录</NuxtLink>
+            查看其他文档。
+          </p>
+        </div>
+        <iframe
+          v-else-if="isHtmlDoc"
+          ref="htmlFrame"
+          :src="htmlDocUrl"
+          :title="doc.title"
+          class="html-doc-frame"
+          @load="syncHtmlFrameHeight"
+        />
+        <div v-else class="doc-body" v-html="htmlContent"></div>
+      </section>
+    </article>
+
+    <nav class="doc-pager" aria-label="文档导航">
+      <NuxtLink
+        v-if="prevDoc"
+        :to="`/docs/${course.key}/${prevDoc.key}`"
+        class="pager-card surface-card pager-prev"
+      >
+        <span class="pager-label">← 上一篇</span>
+        <strong>{{ prevDoc.title }}</strong>
+      </NuxtLink>
+      <span v-else class="pager-gap" aria-hidden="true"></span>
+
+      <NuxtLink
+        v-if="nextDoc"
+        :to="`/docs/${course.key}/${nextDoc.key}`"
+        class="pager-card surface-card pager-next"
+      >
+        <span class="pager-label">下一篇 →</span>
+        <strong>{{ nextDoc.title }}</strong>
+      </NuxtLink>
+    </nav>
   </div>
 </template>
 
 <script setup lang="ts">
 import { marked } from 'marked'
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { getCourse, getDoc } from '../../../utils/docs'
 
@@ -42,20 +78,22 @@ if (!doc) {
   throw createError({ statusCode: 404, statusMessage: '未找到文档' })
 }
 
-// ========== 改动1：变量名通用化，兼容 md/html ==========
 const rawContent = ref('')
-
-// 判断当前是否为 HTML 文档
-const isHtml = computed(() => doc.file.toLowerCase().endsWith('.html'))
+const loadFailed = ref(false)
+const isHtmlDoc = doc.file.toLowerCase().endsWith('.html')
+const htmlDocUrl = `/docs/${doc.file.split('/').map(encodeURIComponent).join('/')}`
+const htmlFrame = ref<HTMLIFrameElement | null>(null)
 
 const docDir = doc.file.includes('/') ? doc.file.replace(/\/[^/]*$/, '') : ''
 
 const resolveRelativeToDoc = (href = '') => {
   if (!href) return href
   if (/^(?:https?:\/\/|\/|#)/.test(href)) return href
+
   const docParts = docDir ? docDir.split('/').filter(Boolean) : []
   const hrefParts = href.split('/').filter(Boolean)
-
+  // Support Markdown that accidentally repeats the current doc directory prefix
+  // or includes an extra leading "docs" segment (e.g. './docs/competitions/..').
   if (hrefParts[0] === 'docs') {
     hrefParts.shift()
   }
@@ -64,186 +102,232 @@ const resolveRelativeToDoc = (href = '') => {
   }
 
   const stack = [...docParts]
+
   for (const part of hrefParts) {
     if (part === '.') continue
     if (part === '..') stack.pop()
     else stack.push(part)
   }
+
   return '/docs/' + stack.join('/')
 }
 
-const normalizeDocsUrls = (content = '') => {
-  // 1) Markdown 链接/图片
-  content = content.replace(/(!?\[[^\]]*\]\()([^)"]+)(\))/g, (m, prefix, url, suffix) => {
+const normalizeDocsUrls = (markdown = '') => {
+  // 1) Markdown links/images: ![alt](path) or [link](path)
+  markdown = markdown.replace(/(!?\[[^\]]*\]\()([^)"]+)(\))/g, (m, prefix, url, suffix) => {
     const clean = url.trim()
     if (/^(?:https?:\/\/|\/|#)/.test(clean)) return m
     return `${prefix}${resolveRelativeToDoc(clean)}${suffix}`
   })
-  // 2) HTML 属性（src/href/poster），同时适配 md 内嵌 html 和纯 html 文件
-  content = content.replace(/(\b(?:src|poster|href)=["'])([^"']+)(["'])/g, (m, p1, url, p3) => {
+
+  // 2) HTML attributes like src="..." or poster='...'
+  markdown = markdown.replace(/(\b(?:src|poster|href)=["'])([^"']+)(["'])/g, (m, p1, url, p3) => {
     const clean = url.trim()
     if (/^(?:https?:\/\/|\/|#)/.test(clean)) return m
     return `${p1}${resolveRelativeToDoc(clean)}${p3}`
   })
-  return content
+
+  return markdown
 }
 
-onMounted(async () => {
-  // 注入标题样式覆盖，保留原有逻辑
-  if (typeof window !== 'undefined') {
-    const existing = document.getElementById('doc-heading-overrides')
-    if (!existing) {
-      const s = document.createElement('style')
-      s.id = 'doc-heading-overrides'
-      s.innerHTML = `
-        .doc-body :is(h1,h2,h3,h4,h5,h6) {
-          font-size: initial !important;
-          font-weight: 700 !important;
-        }
-      `
-      document.head.appendChild(s)
-    }
-  }
-
-  const res = await $fetch(`/docs/${doc.file}`)
-  const source = typeof res === 'string' ? res : String(res)
-  // 统一做路径归一化，md 和 html 都生效
-  rawContent.value = normalizeDocsUrls(source)
+marked.use({
+  breaks: true,
+  gfm: true
 })
 
-// ========== 改动2：按格式区分渲染逻辑 + 开启换行 ==========
 const htmlContent = computed(() => {
   if (!rawContent.value) {
     return '<p>正在加载文档...</p>'
   }
+  return marked.parse(rawContent.value)
+})
 
-  // HTML 文件直接返回原始内容
-  if (isHtml.value) {
-    return rawContent.value
+const readingMinutes = computed(() => {
+  if (isHtmlDoc || !rawContent.value) return 0
+  const chars = rawContent.value.replace(/\s+/g, '').length
+  return Math.max(1, Math.round(chars / 400))
+})
+
+const docIndex = course.docs.findIndex(
+  (item) => item.file === doc.file && item.title === doc.title
+)
+const prevDoc = docIndex > 0 ? course.docs[docIndex - 1] : null
+const nextDoc =
+  docIndex >= 0 && docIndex < course.docs.length - 1 ? course.docs[docIndex + 1] : null
+
+useHead({
+  title: doc ? `${doc.title} · ${course?.title ?? ''} · Amigo` : '课程文档 · Amigo',
+  meta: [{ name: 'description', content: doc ? `${course?.title ?? ''}：${doc.title}` : '课程文档' }]
+})
+
+let frameResizeObserver: ResizeObserver | null = null
+let frameMutationObserver: MutationObserver | null = null
+
+const syncHtmlFrameHeight = () => {
+  const frame = htmlFrame.value
+  const frameDoc = frame?.contentDocument
+  if (!frame || !frameDoc?.body) return
+
+  // Remove viewport-based min-height so the embedded page can be measured by its content.
+  if (!frameDoc.getElementById('embedded-doc-height-fix')) {
+    const style = frameDoc.createElement('style')
+    style.id = 'embedded-doc-height-fix'
+    style.textContent = 'html, body { min-height: 0 !important; overflow: hidden !important; }'
+    frameDoc.head.appendChild(style)
   }
 
-  // Markdown 文件解析，开启单回车换行 + GFM 语法
-  marked.setOptions({
-    breaks: true,
-    gfm: true
+  frame.style.height = `${frameDoc.documentElement.scrollHeight}px`
+
+  // Keep the iframe height in sync when inner content changes
+  // (e.g. expanding an answer box) or when the inner document resizes.
+  if (!frameResizeObserver) {
+    frameResizeObserver = new ResizeObserver(() => syncHtmlFrameHeight())
+  }
+  frameResizeObserver.observe(frameDoc.documentElement)
+
+  if (!frameMutationObserver) {
+    frameMutationObserver = new MutationObserver(() => syncHtmlFrameHeight())
+  }
+  frameMutationObserver.observe(frameDoc.body, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    characterData: true
   })
-  return marked.parse(rawContent.value)
+}
+
+const onWindowResize = () => syncHtmlFrameHeight()
+
+onMounted(async () => {
+  if (isHtmlDoc) {
+    window.addEventListener('resize', onWindowResize)
+    return
+  }
+
+  try {
+    const res = await $fetch<string>(`/docs/${doc.file}`, { responseType: 'text' })
+    rawContent.value = normalizeDocsUrls(typeof res === 'string' ? res : String(res))
+  } catch {
+    loadFailed.value = true
+  }
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', onWindowResize)
+  frameResizeObserver?.disconnect()
+  frameResizeObserver = null
+  frameMutationObserver?.disconnect()
+  frameMutationObserver = null
 })
 </script>
 
 <style>
-/* 原有样式全部保留，无任何修改 */
-.docs-page-layout {
-  display: grid;
-  grid-template-columns: minmax(260px, 300px) minmax(0, 1fr);
+.doc-page {
+  display: flex;
+  flex-direction: column;
   gap: 1rem;
-  max-width: 1180px;
-  margin: 0 0.75rem 1rem;
-  padding: 1.5rem 0.75rem 2rem;
 }
 
-.docs-sidebar {
-  padding: 1.5rem;
-  border: 1px solid #e2e8f0;
-  border-radius: 24px;
-  background: #f8fbff;
-  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--muted);
+  font-size: 0.86rem;
 }
 
-.docs-sidebar h2 {
-  margin-top: 0;
-  margin-bottom: 0.75rem;
-  font-size: 1.2rem;
-}
-
-.course-description {
-  color: #4b5563;
-  margin-bottom: 1rem;
-  line-height: 1.65;
-}
-
-.docs-sidebar nav {
-  border-top: 1px solid #e5e7eb;
-  padding-top: 1rem;
-}
-
-.docs-sidebar ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  gap: 0.35rem;
-}
-
-.doc-link {
-  display: block;
-  padding: 0.95rem 1rem;
-  border-radius: 14px;
-  color: #111827;
-  background: #f4f7fb;
+.breadcrumb a {
+  color: var(--brand-700);
+  font-weight: 600;
   text-decoration: none;
-  transition: all 0.2s ease;
 }
 
-.doc-link:hover {
-  background: #e2efff;
+.breadcrumb a:hover {
+  text-decoration: underline;
 }
 
-.doc-link.active {
-  background: #dbeafe;
-  color: #42b983;
-  font-weight: 700;
-  border-left: 4px solid #42b983;
+.breadcrumb-sep {
+  color: #c3d2c9;
+}
+
+.breadcrumb-current {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ink-soft);
+}
+
+.docs-page-layout {
+  width: 100%;
+  padding: 2.2rem 2.4rem;
+  box-sizing: border-box;
 }
 
 .docs-content {
-  padding: 1.75rem;
-  border: 1px solid #e5e7eb;
-  border-radius: 24px;
-  background: #ffffff;
+  min-width: 0;
+}
+
+.doc-header {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--line);
 }
 
 .doc-header h1 {
-  margin-top: 0;
-  font-size: 2rem;
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(1.6rem, 3vw, 2.15rem);
+  font-weight: 800;
+  line-height: 1.3;
   letter-spacing: -0.02em;
 }
 
-.doc-body {
+.doc-meta {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.doc-missing {
   margin-top: 1.5rem;
-  line-height: 1.85;
-  color: #1f2937;
+  padding: 1rem 1.25rem;
+  border: 1px solid #fde68a;
+  border-radius: 12px;
+  background: #fefce8;
+  color: #854d0e;
+  line-height: 1.8;
+}
+
+.doc-missing a {
+  color: var(--brand-700);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.html-doc-frame {
+  display: block;
+  width: 100%;
+  margin-top: 1.5rem;
+  border: 0;
+  border-radius: 16px;
+  background: #0f0c29;
+}
+
+.doc-body {
+  margin-top: 1.6rem;
+  color: var(--ink-soft);
+  font-size: 1rem;
+  line-height: 1.9;
+}
+
+.doc-body > :first-child {
+  margin-top: 0;
 }
 
 .doc-body p {
-  color: #4b5563;
-}
-
-.doc-body ol {
-  margin-left: 1.5rem;
-  padding-left: 1rem;
-  list-style-position: outside;
-  list-style-type: decimal;
-}
-
-.doc-body ol li {
-  display: list-item;
-  margin-bottom: 0.75rem;
-}
-
-.doc-body img {
-  max-width: 100%;
-  height: auto;
-  display: block;
-  margin: 1rem 0;
-  border-radius: 12px;
-}
-
-.doc-body h1,
-.doc-body h2,
-.doc-body h3,
-.doc-body h4 {
-  margin-top: 1.5rem;
+  margin: 0.85rem 0;
+  color: var(--ink-soft);
 }
 
 .doc-body h1,
@@ -252,73 +336,222 @@ const htmlContent = computed(() => {
 .doc-body h4,
 .doc-body h5,
 .doc-body h6 {
-  margin-top: 1.5rem;
+  scroll-margin-top: 88px;
+  color: var(--ink);
+  line-height: 1.4;
 }
 
 .doc-body h1 {
+  margin: 2rem 0 0.6rem !important;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--line);
   font-size: 1.6rem !important;
   font-weight: 700 !important;
-  margin-bottom: 0.6rem;
 }
 
 .doc-body h2 {
-  font-size: 1.35rem !important;
+  margin: 1.9rem 0 0.6rem !important;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 1.32rem !important;
   font-weight: 700 !important;
-  margin-bottom: 0.5rem;
 }
 
 .doc-body h3 {
-  font-size: 1.15rem !important;
-  font-weight: 600 !important;
-  margin-bottom: 0.4rem;
+  margin: 1.6rem 0 0.5rem !important;
+  font-size: 1.14rem !important;
+  font-weight: 700 !important;
 }
 
 .doc-body h4 {
+  margin: 1.4rem 0 0.4rem !important;
   font-size: 1rem !important;
   font-weight: 600 !important;
-  margin-bottom: 0.35rem;
 }
 
 .doc-body h5 {
+  margin: 1.2rem 0 0.35rem !important;
   font-size: 0.95rem !important;
   font-weight: 600 !important;
-  margin-bottom: 0.3rem;
 }
 
 .doc-body h6 {
+  margin: 1.1rem 0 0.3rem !important;
   font-size: 0.9rem !important;
   font-weight: 600 !important;
-  margin-bottom: 0.25rem;
+}
+
+.doc-body ul,
+.doc-body ol {
+  margin: 0.8rem 0;
+  padding-left: 1.6rem;
+}
+
+.doc-body ul {
+  list-style-type: disc;
+}
+
+.doc-body ol {
+  list-style-type: decimal;
+}
+
+.doc-body li {
+  margin: 0.35rem 0;
+}
+
+.doc-body li > p {
+  margin: 0.25rem 0;
+}
+
+.doc-body blockquote {
+  margin: 1.1rem 0;
+  padding: 0.7rem 1.1rem;
+  border-left: 4px solid var(--brand-200);
+  border-radius: 0 10px 10px 0;
+  background: var(--brand-50);
+  color: var(--ink-soft);
+}
+
+.doc-body blockquote p {
+  margin: 0.25rem 0;
+}
+
+.doc-body img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.1rem auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.doc-body hr {
+  margin: 2rem 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.doc-body table {
+  display: block;
+  width: 100%;
+  margin: 1.2rem 0;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.94rem;
+}
+
+.doc-body th,
+.doc-body td {
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--line);
+  text-align: left;
+}
+
+.doc-body th {
+  background: #f5faf7;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.doc-body tr:nth-child(even) td {
+  background: #fbfdfc;
 }
 
 .doc-body pre {
-  background: #111827;
-  color: #fff;
-  padding: 1rem;
-  border-radius: 12px;
+  margin: 1.1rem 0;
+  padding: 1.05rem 1.2rem;
   overflow-x: auto;
+  border-radius: 12px;
+  background: #0f2018;
+  color: #e7f5ec;
+  font-size: 0.9rem;
+  line-height: 1.7;
 }
 
 .doc-body pre code {
-  background: transparent;
   padding: 0;
+  background: transparent;
+  color: inherit;
 }
 
 .doc-body code {
-  background: #f3f4f6;
-  padding: 0.2rem 0.4rem;
+  padding: 0.15rem 0.4rem;
   border-radius: 6px;
+  background: #eef4f0;
+  color: #166534;
+  font-size: 0.9em;
 }
 
 .doc-body a {
-  color: #42b983;
+  color: var(--brand-700);
+  font-weight: 500;
   text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
-@media (max-width: 960px) {
+.doc-body a:hover {
+  color: var(--brand-900);
+}
+
+.doc-pager {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.pager-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.95rem 1.15rem;
+  border-radius: var(--radius-md);
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.pager-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--brand-200);
+  box-shadow: 0 20px 36px -30px rgba(20, 83, 45, 0.55);
+}
+
+.pager-next {
+  text-align: right;
+}
+
+.pager-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.pager-card strong {
+  color: var(--ink);
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+@media (max-width: 640px) {
   .docs-page-layout {
+    padding: 1.35rem 1.15rem;
+    border-radius: 18px;
+  }
+
+  .doc-body {
+    font-size: 0.96rem;
+  }
+
+  .doc-pager {
     grid-template-columns: 1fr;
+  }
+
+  .pager-gap {
+    display: none;
+  }
+
+  .pager-next {
+    text-align: left;
   }
 }
 </style>
-
