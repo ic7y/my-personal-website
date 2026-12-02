@@ -14,6 +14,15 @@ export type CourseItem = {
 
 export const docsCourses: CourseItem[] = [
   {
+    key: 'llm-app-programming',
+    title: '大模型应用编程基础与实战',
+    description: '大模型应用开发课程材料：课程答辩要求与充电行为分析报表。',
+    docs: [
+      { key: 'course-defense', title: '课程答辩要求', file: 'llm-app-programming/course-defense.md' },
+      { key: 'charge-analysis-report', title: '充电行为分析报表', file: 'llm-app-programming/charge_point/充电行为分析报表.html' }
+    ]
+  },
+  {
     key: 'company-road',
     title: '互联网公司职场之路',
     description: '浏览企业职业发展、求职经验和职场规划文档。',

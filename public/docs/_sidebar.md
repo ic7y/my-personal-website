@@ -2,6 +2,8 @@
 
 * [Home](README.md)
 * [回到主页](goto-home.md)
+* [大模型应用编程基础与实战-课程答辩要求](llm-app-programming/course-defense.md)
+* [大模型应用编程基础与实战-充电行为分析报表](charge_point/充电行为分析报表.html)
 * [面向对象程序设计](c++.md)
 * [软件设计与工程](software.md)
 * [hdfs常用命令](hdfs-cmd.md)

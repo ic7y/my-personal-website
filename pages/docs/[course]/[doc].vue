@@ -1,5 +1,5 @@
 <template>
-  <div v-if="course && doc" class="page-shell doc-page">
+  <div v-if="course && doc" class="page-shell doc-page" :class="{ 'doc-page--html': isHtmlDoc }">
     <nav class="breadcrumb" aria-label="面包屑">
       <NuxtLink to="/docs">课程文档</NuxtLink>
       <span class="breadcrumb-sep" aria-hidden="true">/</span>
@@ -11,7 +11,18 @@
     <article class="docs-page-layout surface-card">
       <section class="docs-content">
         <header class="doc-header">
-          <h1>{{ doc.title }}</h1>
+          <div class="doc-title-row">
+            <h1>{{ doc.title }}</h1>
+            <a
+              v-if="isHtmlDoc"
+              :href="htmlDocUrl"
+              target="_blank"
+              rel="noopener"
+              class="html-doc-open"
+            >
+              全屏打开 <span aria-hidden="true">↗</span>
+            </a>
+          </div>
           <p v-if="readingMinutes" class="doc-meta">约 {{ readingMinutes }} 分钟阅读</p>
         </header>
 
@@ -29,7 +40,6 @@
           :src="htmlDocUrl"
           :title="doc.title"
           class="html-doc-frame"
-          @load="syncHtmlFrameHeight"
         />
         <div v-else class="doc-body" v-html="htmlContent"></div>
       </section>
@@ -162,6 +172,7 @@ useHead({
 
 let frameResizeObserver: ResizeObserver | null = null
 let frameMutationObserver: MutationObserver | null = null
+let frameLoadHandler: (() => void) | null = null
 
 const syncHtmlFrameHeight = () => {
   const frame = htmlFrame.value
@@ -176,7 +187,10 @@ const syncHtmlFrameHeight = () => {
     frameDoc.head.appendChild(style)
   }
 
-  frame.style.height = `${frameDoc.documentElement.scrollHeight}px`
+  const nextHeight = `${Math.ceil(frameDoc.documentElement.scrollHeight)}px`
+  if (frame.style.height !== nextHeight) {
+    frame.style.height = nextHeight
+  }
 
   // Keep the iframe height in sync when inner content changes
   // (e.g. expanding an answer box) or when the inner document resizes.
@@ -184,6 +198,7 @@ const syncHtmlFrameHeight = () => {
     frameResizeObserver = new ResizeObserver(() => syncHtmlFrameHeight())
   }
   frameResizeObserver.observe(frameDoc.documentElement)
+  frameResizeObserver.observe(frameDoc.body)
 
   if (!frameMutationObserver) {
     frameMutationObserver = new MutationObserver(() => syncHtmlFrameHeight())
@@ -201,6 +216,17 @@ const onWindowResize = () => syncHtmlFrameHeight()
 onMounted(async () => {
   if (isHtmlDoc) {
     window.addEventListener('resize', onWindowResize)
+
+    const frame = htmlFrame.value
+    if (frame) {
+      frameLoadHandler = () => {
+        syncHtmlFrameHeight()
+        requestAnimationFrame(() => syncHtmlFrameHeight())
+      }
+      frame.addEventListener('load', frameLoadHandler)
+      // The iframe may finish loading before hydration, so the load event can be missed.
+      frameLoadHandler()
+    }
     return
   }
 
@@ -214,6 +240,10 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   window.removeEventListener('resize', onWindowResize)
+  if (frameLoadHandler) {
+    htmlFrame.value?.removeEventListener('load', frameLoadHandler)
+    frameLoadHandler = null
+  }
   frameResizeObserver?.disconnect()
   frameResizeObserver = null
   frameMutationObserver?.disconnect()
@@ -226,6 +256,10 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+}
+
+.doc-page--html {
+  max-width: 1440px;
 }
 
 .breadcrumb {
@@ -274,6 +308,35 @@ onBeforeUnmount(() => {
   border-bottom: 1px solid var(--line);
 }
 
+.doc-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+
+.html-doc-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--brand-200);
+  border-radius: 999px;
+  background: var(--brand-50);
+  color: var(--brand-700);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.html-doc-open:hover {
+  border-color: var(--brand-500);
+  background: var(--brand-100);
+}
+
 .doc-header h1 {
   margin: 0;
   color: var(--ink);
@@ -308,6 +371,7 @@ onBeforeUnmount(() => {
 .html-doc-frame {
   display: block;
   width: 100%;
+  min-height: 60vh;
   margin-top: 1.5rem;
   border: 0;
   border-radius: 16px;
