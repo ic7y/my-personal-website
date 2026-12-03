@@ -2,6 +2,7 @@
 
 * [Home](README.md)
 * [回到主页](goto-home.md)
+* [高性能计算-课程答辩要求](high-performance-calc/high_performance_calc.html)
 * [大模型应用编程基础与实战-课程答辩要求](llm-app-programming/course-defense.md)
 * [大模型应用编程基础与实战-充电行为分析报表](charge_point/充电行为分析报表.html)
 * [面向对象程序设计](c++.md)

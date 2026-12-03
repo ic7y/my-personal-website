@@ -14,6 +14,18 @@ export type CourseItem = {
 
 export const docsCourses: CourseItem[] = [
   {
+    key: 'high-performance-calc',
+    title: '高性能计算',
+    description: '高性能计算课程材料：期末综合大作业答辩要求。',
+    docs: [
+      {
+        key: 'course-defense',
+        title: '课程答辩要求',
+        file: 'high-performance-calc/high_performance_calc.html'
+      }
+    ]
+  },
+  {
     key: 'llm-app-programming',
     title: '大模型应用编程基础与实战',
     description: '大模型应用开发课程材料：课程答辩要求与充电行为分析报表。',
