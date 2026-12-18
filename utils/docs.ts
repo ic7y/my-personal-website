@@ -81,9 +81,8 @@ export const docsCourses: CourseItem[] = [
       { key: 'wordcount', title: '实验13：Spark WordCount 示例', file: 'bigdata-project/wordcount.md' },
       { key: 'spark-ml-cf', title: '实验14：Spark ML 推荐系统', file: 'bigdata-project/spark-ml-cf.md' },
       { key: 'spark-mllib', title: '实验15：Spark MLLib 示例', file: 'bigdata-project/spark-mllib.md' },
-      { key: 'bigdata-homework', title: '课程大作业要求', file: 'bigdata-project/bigdata_homework.md' },
-      { key: 'movie-rec', title: '推荐系统课程大作业-说明', file: 'bigdata-project/movie_rec.md' },
-      { key: 'movie-rec', title: '推荐系统课程大作业--配置', file: 'bigdata-project/movie_rec.md' }
+      { key: 'bigdata-homework', title: '大作业-配置', file: 'bigdata-project/bigdata_homework.md' },
+      { key: 'movie-rec', title: '课程答辩要求', file: 'bigdata-project/movie_rec.md' }
     ]
   },
   {
