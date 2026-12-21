@@ -16,6 +16,13 @@
             浏览课程文档 <span aria-hidden="true">→</span>
           </NuxtLink>
           <NuxtLink to="/about" class="btn btn-ghost">认识我</NuxtLink>
+          <template v-if="me">
+            <NuxtLink to="/spaces" class="btn btn-primary">我的空间 <span aria-hidden="true">→</span></NuxtLink>
+          </template>
+          <template v-else>
+            <NuxtLink to="/login" class="btn btn-ghost">登录</NuxtLink>
+            <NuxtLink to="/register" class="btn btn-primary">注册账号 <span aria-hidden="true">→</span></NuxtLink>
+          </template>
         </div>
         <div class="hero-stats">
           <div class="stat">
@@ -83,8 +90,17 @@ const entries = [
     icon: '👋',
     title: '关于我',
     description: '教育背景、工作经历、研究方向与联系方式。'
+  },
+  {
+    to: '/spaces',
+    icon: '🧩',
+    title: '账号与空间',
+    description: '注册全局账号、创建空间、通过加入链接参与分组与互评。'
   }
 ]
+
+const { me, refresh: refreshAccount } = useAccount()
+onMounted(() => void refreshAccount())
 
 useHead({
   title: 'Amigo 的个人主页',

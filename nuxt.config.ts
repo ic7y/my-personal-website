@@ -42,6 +42,24 @@ export default defineNuxtConfig({
     }
   },
 
-  compatibilityDate: '2026-06-21'
+  compatibilityDate: '2026-06-21',
+
+  // 微信小程序（桌号计时）后端接口物理上放在 server/wxapp/api/，
+  // 通过 serverHandlers 注册回原路由，保证小程序端请求地址不变。
+  serverHandlers: [
+    { route: '/api/tables', method: 'GET', handler: '~/server/wxapp/api/tables/tables.get.ts' },
+    { route: '/api/tables', method: 'POST', handler: '~/server/wxapp/api/tables/tables.post.ts' },
+    { route: '/api/tables/:id', method: 'GET', handler: '~/server/wxapp/api/tables/[id]/[id].get.ts' },
+    { route: '/api/tables/:id', method: 'PUT', handler: '~/server/wxapp/api/tables/[id]/[id].put.ts' },
+    { route: '/api/tables/:id/qrcode-image', method: 'GET', handler: '~/server/wxapp/api/tables/[id]/qrcode-image.get.ts' },
+    { route: '/api/tables/:id/qrcode-save', method: 'POST', handler: '~/server/wxapp/api/tables/[id]/qrcode-save.post.ts' },
+    { route: '/api/tables/:id/qrcode', method: 'GET', handler: '~/server/wxapp/api/tables/[id]/qrcode.get.ts' },
+    { route: '/api/orders', method: 'GET', handler: '~/server/wxapp/api/orders/orders.get.ts' },
+    { route: '/api/wechat/login', method: 'POST', handler: '~/server/wxapp/api/wechat/login.post.ts' },
+    { route: '/api/admin/openids', method: 'GET', handler: '~/server/wxapp/api/admin/openids/openids.get.ts' },
+    { route: '/api/admin/openids', method: 'POST', handler: '~/server/wxapp/api/admin/openids/openids.post.ts' },
+    { route: '/api/admin/openids/:openid', method: 'DELETE', handler: '~/server/wxapp/api/admin/openids/[openid].delete.ts' },
+    { route: '/api/me/role', method: 'GET', handler: '~/server/wxapp/api/me/role.get.ts' }
+  ]
 })
 

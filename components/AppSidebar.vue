@@ -86,6 +86,46 @@
 
       <NuxtLink to="/about" class="top-link" :class="{ 'is-active': isAbout }" @click="closeMenus">关于我</NuxtLink>
     </nav>
+
+    <div class="header-account">
+      <template v-if="me">
+        <div class="nav-dropdown">
+          <button
+            type="button"
+            class="top-link dropdown-trigger"
+            :class="{ 'is-open': activeMenu === 'account' }"
+            :aria-expanded="activeMenu === 'account'"
+            aria-haspopup="true"
+            @click="toggleMenu('account')"
+          >
+            我的空间 <span class="chevron" aria-hidden="true"></span>
+          </button>
+          <div v-if="activeMenu === 'account'" class="dropdown-panel account-panel">
+            <div class="account-summary">
+              <strong>{{ me.displayName }}</strong>
+              <small>@{{ me.accountId }}</small>
+            </div>
+            <NuxtLink
+              v-for="space in me.spaces"
+              :key="space.id"
+              :to="`/s/${space.id}`"
+              class="account-option"
+              :class="{ selected: space.id === me.currentSpaceId }"
+              @click="closeMenus"
+            >
+              <span>{{ space.name }}</span>
+              <small>{{ space.role === 'admin' ? '管理员' : '成员' }}</small>
+            </NuxtLink>
+            <NuxtLink to="/spaces" class="account-option" @click="closeMenus">管理我的空间 →</NuxtLink>
+            <button type="button" class="account-option account-logout" @click="handleLogout">退出登录</button>
+          </div>
+        </div>
+      </template>
+      <template v-else>
+        <NuxtLink to="/login" class="top-link" @click="closeMenus">登录</NuxtLink>
+        <NuxtLink to="/register" class="top-link" @click="closeMenus">注册</NuxtLink>
+      </template>
+    </div>
   </header>
 </template>
 
@@ -93,10 +133,12 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { docsCourses } from '~/utils/docs'
+import { useAccount } from '~/composables/useAccount'
 
 const route = useRoute()
+const { me, refresh: refreshAccount, logout: logoutAccount } = useAccount()
 const headerRef = ref<HTMLElement | null>(null)
-const activeMenu = ref<'courses' | 'thoughts' | null>(null)
+const activeMenu = ref<'courses' | 'thoughts' | 'account' | null>(null)
 const selectedCourseKey = ref(docsCourses[0]?.key ?? '')
 
 const isHome = computed(() => route.path === '/')
@@ -112,7 +154,7 @@ const selectedCourse = computed(
   () => docsCourses.find((course) => course.key === selectedCourseKey.value) ?? null
 )
 
-const toggleMenu = (menu: 'courses' | 'thoughts') => {
+const toggleMenu = (menu: 'courses' | 'thoughts' | 'account') => {
   if (activeMenu.value === menu) {
     activeMenu.value = null
     return
@@ -128,6 +170,12 @@ const closeMenus = () => {
   activeMenu.value = null
 }
 
+const handleLogout = async () => {
+  closeMenus()
+  await logoutAccount()
+  await navigateTo('/')
+}
+
 const onDocumentClick = (event: MouseEvent) => {
   if (event.target instanceof Node && !headerRef.value?.contains(event.target)) {
     closeMenus()
@@ -138,9 +186,13 @@ const onDocumentKeydown = (event: KeyboardEvent) => {
   if (event.key === 'Escape') closeMenus()
 }
 
-watch(() => route.fullPath, closeMenus)
+watch(() => route.fullPath, () => {
+  closeMenus()
+  void refreshAccount()
+})
 
 onMounted(() => {
+  void refreshAccount()
   document.addEventListener('click', onDocumentClick)
   document.addEventListener('keydown', onDocumentKeydown)
 })
@@ -386,6 +438,74 @@ onBeforeUnmount(() => {
 .thoughts-panel {
   width: 210px;
   padding: 0.5rem;
+}
+
+.header-account {
+  display: flex;
+  align-items: stretch;
+  gap: 0.2rem;
+  margin-left: auto;
+}
+
+.account-panel {
+  right: 0;
+  left: auto;
+  width: 258px;
+  padding: 0.55rem;
+}
+
+.account-summary {
+  display: flex;
+  flex-direction: column;
+  padding: 0.55rem 0.7rem 0.7rem;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 0.4rem;
+}
+
+.account-summary strong {
+  color: var(--ink);
+  font-size: 0.92rem;
+}
+
+.account-summary small {
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.account-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  width: 100%;
+  min-height: 38px;
+  padding: 0.5rem 0.65rem;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.account-option:hover,
+.account-option.selected {
+  background: var(--brand-50);
+  color: var(--brand-700);
+}
+
+.account-option small {
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
+.account-logout {
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 12px 12px;
+  color: #b91c1c;
 }
 
 @media (max-width: 760px) {

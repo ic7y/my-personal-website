@@ -31,6 +31,7 @@ useHead({
 
 <style>
 @import '~/assets/css/tailwind.css';
+@import '~/assets/css/account.css';
 
 html,
 body {
