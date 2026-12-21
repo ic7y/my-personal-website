@@ -1,9 +1,9 @@
 <template>
   <div class="page-shell account-shell auth-wrap">
     <section class="account-card">
-      <span class="chip">全局账号</span>
+      <span class="chip">账号</span>
       <h2 style="margin-top: 0.85rem">登录</h2>
-      <p class="account-intro">账号标识（学号 / 工号 / 自定义 ID）在所有空间通用，一次登录即可切换多个空间。</p>
+      <p class="account-intro">使用账号标识和密码登录，登录后可在「我的空间」切换空间。</p>
 
       <div v-if="error" class="notice notice-error">{{ error }}</div>
 

@@ -95,7 +95,7 @@ const entries = [
     to: '/spaces',
     icon: '🧩',
     title: '账号与空间',
-    description: '注册全局账号、创建空间、通过加入链接参与分组与互评。'
+    description: '注册账号、创建空间、通过加入链接参与分组与互评。'
   }
 ]
 

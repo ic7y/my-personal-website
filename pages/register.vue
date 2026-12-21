@@ -1,7 +1,7 @@
 <template>
   <div class="page-shell account-shell auth-wrap">
     <section class="account-card">
-      <span class="chip">全局账号</span>
+      <span class="chip">账号</span>
       <h2 style="margin-top: 0.85rem">注册账号</h2>
       <p class="account-intro">注册后不会自动加入任何空间，可通过空间分享的加入链接加入；管理员导入的账号可直接使用账号标识作为初始密码登录。</p>
 
@@ -19,7 +19,6 @@
         <div class="field">
           <label for="register-password">密码</label>
           <input id="register-password" v-model="form.password" type="password" autocomplete="new-password" placeholder="至少 4 个字符" required />
-          <span class="field-hint">密码哈希只存在全局账号表中，空间不保存密码。</span>
         </div>
         <div class="field">
           <label for="register-confirm">确认密码</label>

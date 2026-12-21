@@ -4,7 +4,7 @@
       <span class="chip">加入空间</span>
       <h2 style="margin-top: 0.85rem">{{ link?.spaceName || '空间加入' }}</h2>
       <p class="account-intro">
-        一个账号标识全局唯一，跨空间复用。加入后即可用同一账号密码登录该空间。
+        加入后即可用同一账号密码登录该空间。
         <template v-if="link?.requireApproval">该链接需要管理员审批。</template>
       </p>
 
@@ -23,7 +23,7 @@
         <div v-if="!me || existingAccount" class="field">
           <label for="join-password">密码</label>
           <input id="join-password" v-model="form.password" type="password" autocomplete="current-password" placeholder="已有账号请输入原密码；新账号可留空使用账号标识作为密码" />
-          <span class="field-hint">已有全局账号需验证密码后加入；新账号若留空，初始密码 = 账号标识。</span>
+          <span class="field-hint">已有账号需验证密码后加入；新账号若留空，初始密码为账号标识。</span>
         </div>
         <div v-if="!me && !existingAccount" class="field">
           <label for="join-name">显示名称</label>

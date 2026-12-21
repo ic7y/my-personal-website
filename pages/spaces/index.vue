@@ -7,7 +7,7 @@
 
     <section v-if="!me" class="account-card">
       <h2>登录后查看你的空间</h2>
-      <p class="account-intro">使用全局账号标识和密码登录；还没有账号可以先注册。</p>
+      <p class="account-intro">使用账号标识和密码登录；还没有账号可以先注册。</p>
       <div class="form-actions">
         <NuxtLink to="/login" class="btn btn-primary">登录</NuxtLink>
         <NuxtLink to="/register" class="btn btn-ghost">注册</NuxtLink>
@@ -21,7 +21,7 @@
           <NuxtLink v-for="space in me.spaces" :key="space.id" :to="`/s/${space.id}`" class="space-item">
             <span>
               <strong>{{ space.name }}</strong>
-              <small>空间 ID：{{ space.id }} · {{ space.role === 'admin' ? '管理员' : '成员' }}</small>
+              <small>空间编号：{{ space.id }} · {{ space.role === 'admin' ? '管理员' : '成员' }}</small>
             </span>
             <span aria-hidden="true">→</span>
           </NuxtLink>

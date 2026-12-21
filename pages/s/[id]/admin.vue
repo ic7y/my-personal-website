@@ -195,7 +195,7 @@
       </div>
 
       <section class="account-card">
-        <div class="section-heading"><h3>互评活动</h3><p>创建时保存当前分组快照，评分按活动 ID 隔离</p></div>
+        <div class="section-heading"><h3>互评活动</h3><p>创建后可对当前分组成员互评，单人组按满分统计</p></div>
         <form class="settings-grid" @submit.prevent="createActivity">
           <div class="field"><label>活动名称</label><input v-model.trim="activityForm.name" type="text" required /></div>
           <div class="field"><label>活动管理密码</label><input v-model="activityForm.adminPassword" type="password" minlength="4" required /></div>
@@ -255,7 +255,7 @@
       </section>
 
       <section class="account-card">
-        <div class="section-heading"><h3>评分管理与统计</h3><p>当前活动 ID：{{ overview.currentActivityId ?? '未设置' }}</p></div>
+        <div class="section-heading"><h3>评分管理与统计</h3><p>当前活动：{{ currentActivityName }}</p></div>
         <div v-if="stats" class="stat-row">
           <div class="stat-pill"><strong>{{ stats.summary.fullyUnsubmitted.length }}</strong><span>完全未提交</span></div>
           <div class="stat-pill"><strong>{{ stats.summary.incomplete.length }}</strong><span>未评完</span></div>
@@ -314,7 +314,7 @@
           <a class="btn btn-ghost" :href="`/api/s/${spaceId}/admin/export-summary`">互评汇总 Excel</a>
           <a class="btn btn-ghost" :href="`/api/s/${spaceId}/admin/export-groups`">分组结果 Excel</a>
         </div>
-        <p class="account-intro" style="margin-top: 0.6rem">评价明细含“当前是否同组”；汇总含动态评价人列与两位小数平均分（单人组 100）；分组结果按组号排序。</p>
+        <p class="account-intro" style="margin-top: 0.6rem">可分别导出评价明细、互评汇总和分组结果。</p>
       </section>
 
       <section class="account-card">
@@ -342,6 +342,10 @@ const spaceId = computed(() => String(route.params.id || ''))
 const { me, refresh: refreshAccount } = useAccount()
 
 const overview = ref<any>(null)
+const currentActivityName = computed(() => {
+  const currentId = overview.value?.currentActivityId
+  return overview.value?.activities?.find((a: any) => a.id === currentId)?.name || '未设置'
+})
 const stats = ref<any>(null)
 const denied = ref(false)
 const pending = ref(false)

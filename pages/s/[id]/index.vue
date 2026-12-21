@@ -2,7 +2,7 @@
   <div class="page-shell account-shell">
     <div class="section-heading">
       <h2>{{ info?.space?.name || '空间' }}</h2>
-      <p>空间 ID：{{ spaceId }}</p>
+      <p>空间编号：{{ spaceId }}</p>
     </div>
 
     <div v-if="loading" class="account-card">加载中…</div>
@@ -10,7 +10,7 @@
     <template v-else-if="info">
       <section v-if="!info.viewer.loggedIn" class="account-card narrow-card">
         <h3>登录进入空间</h3>
-        <p class="account-intro">使用全局账号标识和密码登录。还不是本空间成员？可通过加入链接加入。</p>
+        <p class="account-intro">使用账号标识和密码登录。还不是本空间成员？可通过加入链接加入。</p>
         <div v-if="error" class="notice notice-error">{{ error }}</div>
         <form class="account-form" @submit.prevent="loginToSpace">
           <div class="field">
@@ -27,7 +27,7 @@
           </div>
         </form>
         <div class="inline-links">
-          <NuxtLink :to="`/login?spaceId=${spaceId}`">全局登录</NuxtLink>
+          <NuxtLink :to="`/login?spaceId=${spaceId}`">账号登录</NuxtLink>
           <NuxtLink to="/register">注册账号</NuxtLink>
         </div>
       </section>
